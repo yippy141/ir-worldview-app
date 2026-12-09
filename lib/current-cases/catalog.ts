@@ -1,3 +1,4 @@
+import brazilAircraft from "@/content/current-cases/brazil-aircraft-tariff-decision.json" with { type: "json" }
 import europeMissileDefence from "@/content/current-cases/europe-missile-defence-coalition-ukraine.json" with {
   type: "json",
 }
@@ -21,6 +22,7 @@ export const currentCaseCatalog: readonly CurrentCase[] = [
   europeMissileDefence,
   usBrazilTariffs,
   southChinaSeaAward,
+  brazilAircraft,
 ] as readonly CurrentCase[]
 
 export type CurrentCaseCatalogValidationResult =

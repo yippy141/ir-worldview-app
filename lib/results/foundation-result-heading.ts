@@ -2,7 +2,9 @@ import { getV2ScoringCalibration } from "@/lib/scoring"
 import type { resolveFoundationPayload } from "@/lib/share"
 import type { CanonicalFoundationResult } from "@/lib/scoring"
 import { MODELED_FAMILY_KEYS, ZH_TRADITION_NOUN_LABELS, traditionNounLabel } from "@/lib/worldview-config"
-import { questionCountsBySet } from "@/lib/quiz-schema"
+import { dimensionLabels, questionCountsBySet } from "@/lib/quiz-schema"
+import { zhHansFoundationQuizUi } from "@/content/locales/zh-Hans/foundation-ui"
+import { getDimensionPush } from "@/lib/results/dimension-bands"
 import type { Locale } from "@/i18n/routing"
 import type { DimensionScores, FamilyKey, FoundationQuestionSet, FoundationTier } from "@/lib/types"
 
@@ -46,10 +48,15 @@ export function foundationMidpointCopy(presentation?: FoundationPresentation, lo
   const zh = locale === "zh-Hans"
   const title = presentation.midpointFamilies.map(key => zh
     ? ZH_TRADITION_NOUN_LABELS[key] : traditionNounLabel(key)).join(zh ? "与" : " and ")
+  const [example] = getDimensionPush(presentation.dimensionScores)
+  const exampleSentence = example.deviation === 0 ? "" : zh
+    ? `${zhHansFoundationQuizUi.dimensionLabels[example.dimension]}为 ${example.score} 分。`
+    : `The ${dimensionLabels[example.dimension].toLowerCase()} score is ${example.score}. `
   return {
     title,
-    summary: zh ? "克制维度为 4 分，正好处于 1 至 7 分量尺的中点。这个分数无法说明你倾向于扩大还是限制承诺。"
-      : "Restraint falls at 4 on the 1 to 7 scale. That leaves open when you would take on a commitment or set a limit.",
+    summary: zh
+      ? `${exampleSentence}克制维度为 4 分，正好处于 1 至 7 分量尺的中点。这些分数无法说明你会在何时限制承诺。`
+      : `${exampleSentence}Restraint falls at 4 on the 1 to 7 scale. That leaves open when you would limit a commitment.`,
   }
 }
 

@@ -1,3 +1,4 @@
+import { aiResultLead } from "@/lib/results/ai-result-lead"
 import { linkedFoundationTitle } from "@/lib/results/foundation-result-heading"
 import { resolveFoundationPayload } from "@/lib/share"
 import { resolveAiPayload, aiPayloadToAxisScores } from "@/lib/ai-governance-share"
@@ -57,7 +58,7 @@ export function evidenceFromToken(domain: Domain, token: string, exposure: Expos
     const r = resolveAiPayload(token)
     if (!r) return null
     provenance = { bank: r.bankVersion, scorer: r.scoringVersion, form: exposure.form ?? null, language: exposure.language, copy: exposure.copy, exposureSource: exposure.declared ? "declared" : exposure.copy ? "issued" : "unknown" }
-    title = r.scoring.archetypeLabels[r.payload.ak]
+    title = aiResultLead(r).title
     scores = aiPayloadToAxisScores(r.payload)
     labels = r.schema.aiAxisLabels
     poles = aiAxisPoles

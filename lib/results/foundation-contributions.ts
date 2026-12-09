@@ -19,6 +19,14 @@ const DIMENSION_ORDER: readonly DimensionKey[] = [
 const FAMILY_ORDER = Object.keys(familyProfiles) as FamilyKey[]
 const MIN_CALIBRATION_SD = 1e-9
 
+/** Display precision follows the published family scores. The bars use the full terms. */
+export function formatFoundationContribution(value: number): string {
+  if (value === 0) return "0"
+  const roundedMagnitude = Number(Math.abs(value).toFixed(2))
+  if (roundedMagnitude === 0) return "≈0"
+  return `${value > 0 ? "+" : "−"}${roundedMagnitude}`
+}
+
 export type FoundationContributionRow = {
   dimension: DimensionKey
   standardizedScore: number

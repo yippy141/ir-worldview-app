@@ -35,7 +35,7 @@ export function AiGovernanceShareActions({
   }
 
   async function handleCopy() {
-    const copied = (await copyText(getShareUrl())) || (await copyText(resultLabel))
+    const copied = await copyText(getShareUrl())
     if (!copied) {
       setCopyState("error")
       return
@@ -52,7 +52,8 @@ export function AiGovernanceShareActions({
           text: `My AI governance profile: ${resultLabel}`,
           url: getShareUrl(),
         })
-      } catch {
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return
         await handleCopy()
       }
     } else {

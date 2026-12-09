@@ -2,7 +2,7 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { CurrentCaseArchive } from "@/components/current-case/current-case-archive"
 import { createEnglishApprovedMetadata } from "@/i18n/metadata"
-import { getPublishedCurrentCases } from "@/lib/current-cases/catalog"
+import { getActivePublishedLaunchCurrentCase, getPublishedCurrentCases } from "@/lib/current-cases/catalog"
 import { toCurrentCasePublicRecord } from "@/lib/current-cases/presentation"
 import styles from "@/components/current-case/current-case.module.css"
 
@@ -24,7 +24,7 @@ export default function CurrentCasesPage() {
           <p className="eyebrow">Current Case</p>
           <h1>Assess a case</h1>
           <p className={styles.archiveIntro}>
-            Apply your worldview to real-world geopolitical and economic flashpoints. Each case briefing is anchored to a documented historical decision window.
+            Choose a case and make the decision officials faced. Read the evidence available at the time, then see whether another argument changes your judgment.
           </p>
         </div>
         <p className={styles.pageMeta}>
@@ -44,6 +44,7 @@ export default function CurrentCasesPage() {
       ) : (
         <CurrentCaseArchive
           records={cases.map(toCurrentCasePublicRecord)}
+          activeCaseId={getActivePublishedLaunchCurrentCase()?.id}
         />
       )}
       <section className={styles.archiveIntro} aria-labelledby="decision-exercises-entry">

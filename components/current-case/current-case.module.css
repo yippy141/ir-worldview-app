@@ -815,6 +815,15 @@
   font-size: 0.82rem;
 }
 
+.foundationComparison h3 a {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.foundationComparison details {
+  margin-top: 14px;
+}
+
 .challengeInvitation {
   max-width: 880px;
   margin-top: 34px;

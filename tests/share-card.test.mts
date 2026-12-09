@@ -6,6 +6,7 @@ import {
   parseFoundationShareCardRequest,
 } from "@/lib/share-card"
 import { buildCanonicalFoundationResult } from "@/lib/scoring"
+import { buildFoundationCardCopy } from "@/lib/foundation-social-copy"
 
 test("Foundation card inputs derive archetype, norm, and bounded coordinates", () => {
   const result = buildCanonicalFoundationResult({
@@ -21,6 +22,7 @@ test("Foundation card inputs derive archetype, norm, and bounded coordinates", (
 
   assert.equal(parsed.archetype.code, "P+")
   assert.equal(parsed.archetype.name, "Kairos")
+  assert.deepEqual(buildFoundationCardCopy(parsed.archetype, parsed.norm, parsed.presentation).analogue, parsed.archetype.analogue)
   assert.deepStrictEqual(parsed.archetype.analogue, {
     label: "The Melian Dialogue",
     year: "416 BC",

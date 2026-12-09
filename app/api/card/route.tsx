@@ -13,6 +13,8 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 const CARD_SIZE = { width: 1200, height: 630 }
+const PLOT_SIZE = 200
+const MARKER_RADIUS = 9
 let cardFontsPromise: Promise<CardFonts | null> | null = null
 
 type CardFonts = {
@@ -45,8 +47,8 @@ export async function GET(request: Request) {
   const hasCjkTitle = /[\u3000-\u9fff]/u.test(cardCopy.name)
   const titleSize =
     cardCopy.name.length > 27 ? 58 : cardCopy.name.length > 13 ? 70 : 84
-  const dotLeft = 35 + ((coordinates.x + 1) / 2) * 270 - 9
-  const dotTop = 35 + ((1 - coordinates.y) / 2) * 270 - 9
+  const dotLeft = ((coordinates.x + 1) / 2) * PLOT_SIZE - MARKER_RADIUS
+  const dotTop = ((1 - coordinates.y) / 2) * PLOT_SIZE - MARKER_RADIUS
   const cardFonts = await loadCardFonts()
 
   return new ImageResponse(
@@ -141,12 +143,11 @@ export async function GET(request: Request) {
                 {cardCopy.gloss}
               </div>
             </div>
-
           </div>
 
           <div
             style={{
-              width: 350,
+              width: 380,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -155,90 +156,40 @@ export async function GET(request: Request) {
           >
             <div
               style={{
-                width: 340,
-                height: 340,
+                width: 350,
                 display: "flex",
-                position: "relative",
-                color: "#8295ab",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 16,
+                color: "#a7b7c7",
                 fontSize: 15,
                 fontWeight: 700,
               }}
             >
-              <span
-                style={{
-                  position: "absolute",
-                  top: 7,
-                  left: 0,
-                  width: "100%",
-                  textAlign: "center",
-                }}
-              >
-                IDEAS &amp; NORMS
-              </span>
-              <span
-                style={{
-                  position: "absolute",
-                  bottom: 3,
-                  left: 0,
-                  width: "100%",
-                  textAlign: "center",
-                }}
-              >
-                MATERIAL STRUCTURE
-              </span>
-              <span style={{ position: "absolute", top: 159, left: 0 }}>
-                POWER
-              </span>
-              <span style={{ position: "absolute", top: 159, right: 0 }}>
-                RULES
-              </span>
-              <span
-                style={{
-                  position: "absolute",
-                  top: 35,
-                  left: 35,
-                  width: 270,
-                  height: 270,
-                  display: "flex",
-                  border: "2px solid #5a6c84",
-                }}
-              />
-              <span
-                style={{
-                  position: "absolute",
-                  top: 170,
-                  left: 35,
-                  width: 270,
-                  height: 1,
-                  display: "flex",
-                  background: "#5a6c84",
-                }}
-              />
-              <span
-                style={{
-                  position: "absolute",
-                  top: 35,
-                  left: 170,
-                  width: 1,
-                  height: 270,
-                  display: "flex",
-                  background: "#5a6c84",
-                }}
-              />
-              <span
-                style={{
-                  position: "absolute",
-                  top: dotTop,
-                  left: dotLeft,
-                  width: 18,
-                  height: 18,
-                  display: "flex",
-                  border: "4px solid #0a1322",
-                  borderRadius: "50%",
-                  background: "#cea857",
-                  boxShadow: "0 0 0 2px #f7f5ef",
-                }}
-              />
+              <span>IDEAS &amp; NORMS</span>
+              <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                <span style={{ display: "flex", width: 60, justifyContent: "flex-end" }}>POWER</span>
+                <div style={{ position: "relative", width: PLOT_SIZE, height: PLOT_SIZE, display: "flex" }}>
+                  <div style={{ width: PLOT_SIZE, height: PLOT_SIZE, border: "2px solid #5a6c84" }} />
+                  <div style={{ position: "absolute", left: 0, top: PLOT_SIZE / 2, width: PLOT_SIZE, height: 1, background: "#5a6c84" }} />
+                  <div style={{ position: "absolute", left: PLOT_SIZE / 2, top: 0, width: 1, height: PLOT_SIZE, background: "#5a6c84" }} />
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: dotTop,
+                      left: dotLeft,
+                      width: MARKER_RADIUS * 2,
+                      height: MARKER_RADIUS * 2,
+                      border: "4px solid #0a1322",
+                      borderRadius: "50%",
+                      background: "#cea857",
+                      boxShadow: "0 0 0 2px #f7f5ef",
+                    }}
+                  />
+                </div>
+                <span style={{ width: 60 }}>RULES</span>
+              </div>
+              <span>MATERIAL STRUCTURE</span>
             </div>
           </div>
         </div>
@@ -261,11 +212,11 @@ export async function GET(request: Request) {
               gap: 5,
             }}
           >
-            <span>{input.presentation.showArchetype ? "Closest modeled family shown as a continuous profile" : "Dimension positions; no single leading family"}</span>
-            {archetype.analogue ? (
+            <span>The dot places the dimension scores on two axes.</span>
+            {cardCopy.analogue ? (
               <span style={{ color: "#8295ab", fontSize: 16 }}>
-                Historical analogue · {archetype.analogue.label},{" "}
-                {archetype.analogue.year}
+                Historical analogue · {cardCopy.analogue.label},{" "}
+                {cardCopy.analogue.year}
               </span>
             ) : null}
           </div>

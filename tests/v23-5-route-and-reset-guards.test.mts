@@ -21,8 +21,8 @@ test("English and Chinese World Stage routes derive Current Case availability on
 
   for (const route of ["app/page.tsx", "app/[locale]/page.tsx"]) {
     const routeSource = source(route)
-    assert.doesNotMatch(routeSource, /force-dynamic/)
-    assert.doesNotMatch(routeSource, /getActivePublishedLaunchCurrentCase/)
+    assert.match(routeSource, /await connection\(\)/)
+    assert.match(routeSource, /getCurrentCaseEntry/)
     assert.match(routeSource, /RootHome/)
   }
 

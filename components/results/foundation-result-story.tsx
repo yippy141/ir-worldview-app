@@ -8,6 +8,7 @@ import { WorkedApplication } from "@/components/results/worked-application"
 import type { CSSProperties, ReactNode } from "react"
 import { FoundationHeroMark } from "@/components/results/foundation-hero-mark"
 import { FoundationDimensionSummary } from "@/components/results/foundation-dimension-summary"
+import { FoundationFriendCompare } from "@/components/results/foundation-friend-compare"
 import { FoundationLocalEvidence } from "@/components/results/foundation-local-evidence"
 import { NearestAlternative, type ComparisonRow } from "@/components/results/nearest-alternative"
 import { ARCHETYPE_MATRIX_CELLS } from "@/lib/field/archetype-matrix"
@@ -18,7 +19,7 @@ import {
   type BlendArchetype,
 } from "@/lib/archetypes"
 import { buildFoundationContributionCopy } from "@/lib/results/foundation-contribution-copy"
-import type { FoundationContributionRow } from "@/lib/results/foundation-contributions"
+import { formatFoundationContribution, type FoundationContributionRow } from "@/lib/results/foundation-contributions"
 import type { FoundationPayoff } from "@/lib/results/foundation-payoff"
 import { foundationMidpointCopy, ambiguousFoundationCopy, foundationLensSubtitle, type FoundationPresentation, buildFoundationResultHeading } from "@/lib/results/foundation-result-heading"
 import { dimensionLabels } from "@/lib/quiz-schema"
@@ -63,6 +64,7 @@ export type FoundationResultStoryProps = {
   payoff: FoundationPayoff
   pressureCase: PressureCase | null
   nextAction: NextAction
+  share: ReactNode
   utility: ReactNode
 }
 
@@ -146,7 +148,7 @@ export function FoundationResultStory(props: FoundationResultStoryProps) {
           </>
         )
       })(),
-      visualLabel: "Which answers favor each interpretation?",
+      visualLabel: "Which dimensions favor each interpretation?",
       renderVisual: () => (
         <ContributionView
           rows={props.contributionRows}
@@ -219,11 +221,14 @@ export function FoundationResultStory(props: FoundationResultStoryProps) {
         {!ambiguous && !midpoint && <p className={styles.qualification}>{foundationLensSubtitle(props.lowDifferentiation ? [props.primaryFamily, props.runnerUpFamily] : [props.primaryFamily])}</p>}
         {!ambiguous && !midpoint && <p className={styles.qualification}>{heading.title}</p>}
         {(ambiguous ? ambiguityCopy.summary : props.payoff.interpretation.summary).split("\n\n").map(paragraph => <p key={paragraph} className={styles.frontispieceLead}>{paragraph}</p>)}
-        <a href={ambiguous ? "#dimensions" : "#nearest"} className="cta-primary print-hidden">Explore this result</a>
-        {!props.legacy && props.resultTier === "core" ? <p><Link href={props.nextAction.href}>{props.nextAction.label}</Link></p> : null}
+        <div className={styles.readingActions}>
+          <a href={ambiguous ? "#dimensions" : "#nearest"} className="cta-primary print-hidden">Explore this result</a>
+          {props.share}
+        </div>
       </header></ResultReveal>
       <section className={styles.openingPayoff} aria-label="Immediate result payoff">
-        <p className="result-scope">{ambiguous ? null : heading.lead}</p>
+        {!ambiguous && <p className="result-scope">{midpoint?.summary ?? heading.lead}</p>}
+        {midpoint && props.presentation.kind === "two-way-tie" && <p>{heading.lead}</p>}
         {ambiguous ? <p>{ambiguityCopy.candidates}</p> : <>
           <p>The first five scales compare explanations of world politics. The last two ask when to use an advantage and when justice can outweigh sovereignty.</p>
           <details><summary>Result code and form</summary>{midpoint && <p>Issued name: {props.archetype.name}. Its code assigns a direction even at the midpoint.</p>}<p aria-label={props.archetypeCodeSpeech}>{props.archetypeCode}</p><p>{props.archetypeCodeKey}</p><p>{heading.eyebrow}</p></details>
@@ -231,7 +236,11 @@ export function FoundationResultStory(props: FoundationResultStoryProps) {
 
       </section>
 
+      <FoundationFriendCompare key={props.payload} payload={props.payload} locale="en" />
       <FoundationLocalEvidence payload={props.payload} showPairEvidence={!ambiguous} />
+      {!props.legacy && props.resultTier === "core" && (
+        <p className={styles.followUp}><span>Optional follow-up</span> <Link href={props.nextAction.href}>{props.nextAction.label}</Link></p>
+      )}
       <section id="dimensions" className={styles.evidenceSection}><FoundationDimensionSummary scores={props.presentation.dimensionScores} /></section>
       <div className={styles.storyBody}>
         <div
@@ -351,7 +360,7 @@ function ContributionView({
       <ol className={styles.contributionList}>
         {rows.map((row) => {
           const magnitude = Math.abs(row.signedContribution) / maxMagnitude
-          const signedValue = `${row.signedContribution >= 0 ? "+" : ""}${row.signedContribution.toFixed(3)}`
+          const signedValue = formatFoundationContribution(row.signedContribution)
           const sign = row.signedContribution >= 0 ? "positive" : "negative"
           const contributionStyle = {
             "--contribution-size": magnitude,
@@ -380,8 +389,7 @@ function ContributionView({
         })}
       </ol>
       <p className={styles.visualNote}>
-        Positive terms count toward {primaryLabel}; negative terms count toward {runnerUpLabel}.
-
+        Positive values favor {primaryLabel}. Negative values favor {runnerUpLabel}. Values are rounded to two decimals.
       </p>
     </>
   )

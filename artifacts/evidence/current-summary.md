@@ -994,7 +994,7 @@ Higher-priority findings remain visible regardless of the P2 baseline.
 | Priority | Count |
 | --- | --- |
 | P0 | 17 |
-| P1 | 123 |
+| P1 | 122 |
 | P2 | 1091 |
 
 ### P0 and P1 findings
@@ -1002,7 +1002,7 @@ Higher-priority findings remain visible regardless of the P2 baseline.
 | Priority | Rule | Audience | Location | Matched |
 | --- | --- | --- | --- | --- |
 | P0 | implementation-detail | operational | app/api/aggregate/stats/route.ts:40 (route:/api/aggregate/stats#invalidPayloadResponse.error) | result payload |
-| P0 | implementation-detail | operational | app/api/card/route.tsx:31 (route:/api/card#GET) | result payload |
+| P0 | implementation-detail | operational | app/api/card/route.tsx:33 (route:/api/card#GET) | result payload |
 | P0 | public-release-language | editorial-source | content/locales/zh-Hans/manifest.ts:7 (content-key:content/locales/zh-Hans/manifest.ts#zhHansCopyDeckManifest.implementationRange) | V19.1 |
 | P0 | public-release-language | editorial-source | content/locales/zh-Hans/manifest.ts:7 (content-key:content/locales/zh-Hans/manifest.ts#zhHansCopyDeckManifest.implementationRange) | V20 |
 | P0 | public-release-language | operational | lib/archetype-content.ts:18 (content-key:lib/archetype-content.ts#OWNER_AUTHORIZED_BETA_QUALIFICATION) | beta |
@@ -1028,7 +1028,6 @@ Higher-priority findings remain visible regardless of the P2 baseline.
 | P1 | product-self-narration | public | components/field/field-explorer.tsx:964 (content-key:components/field/field-explorer.tsx#FieldExplorer.p) | saved layers |
 | P1 | does-not-claim-heading | public | components/modules/module-app.tsx:455 (content-key:components/modules/module-app.tsx#ModuleApp.p) | What it does not claim |
 | P1 | product-self-narration | public | components/modules/module-result.tsx:269 (content-key:components/modules/module-result.tsx#ModuleResultView.p) | registered form |
-| P1 | product-self-narration | public | components/profile/current-judgments-section.tsx:43 (content-key:components/profile/current-judgments-section.tsx#CurrentJudgmentsSection.p) | stay separate |
 | P1 | product-self-narration | public | components/results/foundation-local-evidence.tsx:165 (content-key:components/results/foundation-local-evidence.tsx#enCopy.unavailable.tuple-mismatch) | tuple |
 | P1 | ranking-opener-in-option | public | content/current-cases/europe-missile-defence-coalition-ukraine.json:137 (content-key:content/current-cases/europe-missile-defence-coalition-ukraine.json#worldviewReadings.2.noticesFirst) | The decisive test is |
 | P1 | ranking-opener-in-option | public | content/current-cases/south-china-sea-award-at-ten.json:127 (content-key:content/current-cases/south-china-sea-award-at-ten.json#worldviewReadings.1.noticesFirst) | The central contest is |
@@ -1138,7 +1137,7 @@ Higher-priority findings remain visible regardless of the P2 baseline.
 | P1 | product-self-narration | public | lib/profile-helpers.ts:144 (content-key:lib/profile-helpers.ts#MOSAIC_ANCHOR_LINES.institutionalist) | saved layers |
 | P1 | product-self-narration | public | lib/profile-helpers.ts:146 (content-key:lib/profile-helpers.ts#MOSAIC_ANCHOR_LINES.constructivist) | saved layers |
 | P1 | product-self-narration | public | lib/profile-helpers.ts:148 (content-key:lib/profile-helpers.ts#MOSAIC_ANCHOR_LINES.criticalPoliticalEconomy) | saved layers |
-| P1 | authored-english-em-dash | operational | lib/profile-store.ts:1152 (content-key:lib/profile-store.ts#evidence.question) | — |
+| P1 | authored-english-em-dash | operational | lib/profile-store.ts:1153 (content-key:lib/profile-store.ts#evidence.question) | — |
 | P1 | product-self-narration | public | lib/results/local-evidence.ts:768 (content-key:lib/results/local-evidence.ts#assertPayloadMatchesGeneration) | tuple |
 | P1 | product-self-narration | public | lib/results/module-interpretation.ts:52 (content-key:lib/results/module-interpretation.ts#buildModuleInterpretation.scope) | registered form |
 

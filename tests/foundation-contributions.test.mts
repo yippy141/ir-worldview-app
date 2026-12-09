@@ -5,6 +5,7 @@ import { getDimensionPush } from "@/lib/results/dimension-bands"
 import {
   decomposeFoundationFamilyDifference,
   decomposeTopFoundationFamilyDifference,
+  formatFoundationContribution,
 } from "@/lib/results/foundation-contributions"
 import {
   buildCanonicalFoundationResult,
@@ -14,6 +15,13 @@ import {
   type FoundationScoringCalibration,
 } from "@/lib/scoring"
 import type { DimensionKey, DimensionScores, FamilyKey } from "@/lib/types"
+
+test("contribution labels keep the direction of visible differences and distinguish tiny values from zero", () => {
+  assert.equal(formatFoundationContribution(-1.002), "−1")
+  assert.equal(formatFoundationContribution(0.007), "+0.01")
+  assert.equal(formatFoundationContribution(-0.002), "≈0")
+  assert.equal(formatFoundationContribution(0), "0")
+})
 
 const DIMENSION_ORDER: DimensionKey[] = [
   "securityCompetition",

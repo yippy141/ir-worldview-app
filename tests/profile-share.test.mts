@@ -11,7 +11,7 @@ import {
   normalizeProfileShareInput,
   resolveProfileSharePayload,
 } from "@/lib/profile-share"
-import { aiAxisScoresToArray, encodeAiPayload } from "@/lib/ai-governance-share"
+import { aiAxisScoresToArray, encodeAiPayload, resolveAiPayload } from "@/lib/ai-governance-share"
 import {
   buildModuleAnalytics,
   encodeModulePayload,
@@ -479,7 +479,8 @@ test("the compatible writer preserves a legacy module, AI Governance, and a Pers
   assert.ok(rendered)
   assert.equal(rendered.modules.length, 1)
   assert.equal(rendered.modules[0]?.slug, "security")
-  assert.equal(rendered.ai?.label, "Coordination Architect")
+  assert.equal(rendered.ai?.label, "Coordination Architect (saved reading)")
+  assert.match(rendered.ai?.summary ?? "", /original result named Coordination Architect/)
   assert.deepEqual(rendered.perspectives, [
     {
       id: "run-exposed-ally-1",
@@ -726,3 +727,21 @@ test("malformed Profile Share V3 provenance and canonical records fail safely", 
 function encodeRawPayload(payload: unknown) {
   return encodeUrlPayload(payload)
 }
+
+
+test("an issued tie survives local Profile hydration, legacy Profile sharing and both display languages", () => {
+  const issued = resolveAiPayload(aiPayload)!
+  const tied = encodeAiPayload({ ...issued.payload, as: [4, 4, 4, 4, 4, 4, 4, 4] })
+  const source = {
+    ...profileWithV2Overlays,
+    aiGovernance: { ...profileWithV2Overlays.aiGovernance!, payload: tied },
+  }
+  for (const makePayload of [buildProfileSharePayloadV2, buildProfileSharePayload]) {
+    const encoded = encodeProfileSharePayload(makePayload(source)!)
+    const profile = resolveProfileSharePayload(encoded)!.profile
+    assert.equal(profile.aiGovernance!.archetypeKey, issued.payload.ak)
+    assert.equal(profile.aiGovernance!.archetypeLabel, "6 co-leading AI readings")
+    assert.match(profile.aiGovernance!.summary, /share the highest score/)
+    assert.match(buildLocalizedProfileShareView(profile, "zh-Hans")!.ai!.label, /6 种解读并列/)
+  }
+})

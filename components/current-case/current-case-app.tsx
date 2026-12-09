@@ -17,6 +17,7 @@ import { trackProductEvent } from "@/lib/analytics/adapter"
 import { getAtlasLitePattern, getAtlasPatternHref } from "@/lib/atlas-lite"
 import { compareCompletedCaseWithFoundation } from "@/lib/current-cases/profile-connection"
 import {
+  describeCurrentCaseMovement,
   getCurrentCaseOption,
   type CurrentCasePublicRecord,
 } from "@/lib/current-cases/presentation"
@@ -113,7 +114,10 @@ export function CurrentCaseApp({ record }: { record: CurrentCasePublicRecord }) 
   }, [draft.step])
 
   const stepIndex = FLOW_STEPS.indexOf(draft.step)
-  const movement = completed ? describeLocalizedMovement(record, completed, locale) : null
+  const firstNextRoute = record.nextRoutes[0]
+  const foundationRoute = firstNextRoute?.href === "/quiz" ? firstNextRoute : null
+  const otherRoutes = foundationRoute ? record.nextRoutes.slice(1) : record.nextRoutes
+  const movement = completed ? describeCurrentCaseMovement(record, completed, locale) : null
   const foundationConnection = useMemo(
     () =>
       completed
@@ -359,7 +363,7 @@ export function CurrentCaseApp({ record }: { record: CurrentCasePublicRecord }) 
       {draft.step === "readings" ? (
         <section className={styles.flowSection} aria-labelledby="readings-heading">
           <h2 ref={headingRef} tabIndex={-1} id="readings-heading">
-            {copy.readingsHeading}
+            {copy.readingsHeading(record.worldviewReadings.length)}
           </h2>
           <p className={styles.sectionLead}>{copy.readingsIntro}</p>
           <div className={styles.readingList}>
@@ -533,11 +537,24 @@ export function CurrentCaseApp({ record }: { record: CurrentCasePublicRecord }) 
               className={styles.foundationComparison}
               aria-labelledby="foundation-connection-heading"
             >
-              <p className={styles.comparisonLabel}>
-                {copy.foundationConnectionLabel}
-              </p>
-              <h3 id="foundation-connection-heading">{copy.foundationConnectionHeading}</h3>
-              <p>{copy.foundationConnectionUnavailable}</p>
+              {foundationRoute ? (
+                <>
+                  <h3 id="foundation-connection-heading">
+                    <Link href={foundationRoute.href}>{foundationRoute.label} →</Link>
+                  </h3>
+                  <p>{foundationRoute.reason}</p>
+                  <details>
+                    <summary>{copy.foundationConnectionHeading}</summary>
+                    <p>{copy.foundationConnectionUnavailable}</p>
+                  </details>
+                </>
+              ) : (
+                <>
+                  <p className={styles.comparisonLabel}>{copy.foundationConnectionLabel}</p>
+                  <h3 id="foundation-connection-heading">{copy.foundationConnectionHeading}</h3>
+                  <p>{copy.foundationConnectionUnavailable}</p>
+                </>
+              )}
             </section>
           ) : null}
 
@@ -552,7 +569,7 @@ export function CurrentCaseApp({ record }: { record: CurrentCasePublicRecord }) 
           <nav className={styles.nextRoutes} aria-labelledby="next-routes-heading">
             <h3 id="next-routes-heading">{copy.compareElsewhere}</h3>
             <ul>
-              {record.nextRoutes.map((route) => (
+              {otherRoutes.map((route) => (
                 <li key={route.href}>
                   <Link href={route.href}>{route.href === "/profile" ? destinationLabel("profile", locale) : route.label}</Link>
                   <p>{route.reason}</p>
@@ -743,33 +760,4 @@ function reasoningTagLabel(
   return record.reasoningTags.find((tag) => tag.id === tagId)?.label ??
     response.legacyReasoningTagLabels?.[tagId] ??
     tagId
-}
-
-function describeLocalizedMovement(
-  record: CurrentCasePublicRecord,
-  response: CompletedCurrentCaseResponse,
-  locale: Locale,
-) {
-  const copy = currentCaseContent(locale).flow
-  const initial = getCurrentCaseOption(record, response.initialOptionId)?.label ?? response.initialOptionId
-  const final = getCurrentCaseOption(record, response.selectedOptionId)?.label ?? response.selectedOptionId
-
-  if (response.initialOptionId !== response.selectedOptionId) {
-    return copy.movementChanged(
-      initial,
-      final,
-      response.initialConfidence,
-      response.confidence,
-    )
-  }
-
-  if (response.initialConfidence !== response.confidence) {
-    return copy.movementConfidenceChanged(
-      final,
-      response.initialConfidence,
-      response.confidence,
-    )
-  }
-
-  return copy.movementUnchanged(final, response.confidence)
 }

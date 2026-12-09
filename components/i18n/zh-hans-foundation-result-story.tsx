@@ -9,13 +9,14 @@ import NextLink from "next/link"
 import { type CSSProperties, type ReactNode } from "react"
 import { FoundationHeroMark } from "@/components/results/foundation-hero-mark"
 import frontispiece from "@/components/results/foundation-result-story.module.css"
+import { FoundationFriendCompare } from "@/components/results/foundation-friend-compare"
 import { FoundationLocalEvidence } from "@/components/results/foundation-local-evidence"
 import { zhHansFoundationQuizUi } from "@/content/locales/zh-Hans/foundation-ui"
 import { chineseShellContent } from "@/content/locales/index"
 import { ARCHETYPE_MATRIX_CELLS } from "@/lib/field/archetype-matrix"
 import type { PureArchetypeCode } from "@/lib/archetype-marks"
 import type { Archetype, BlendArchetype } from "@/lib/archetypes"
-import type { FoundationContributionRow } from "@/lib/results/foundation-contributions"
+import { formatFoundationContribution, type FoundationContributionRow } from "@/lib/results/foundation-contributions"
 import { buildZhHansFoundationResultHeading } from "@/lib/results/zh-hans-foundation-result"
 import type {
   FamilyKey,
@@ -77,6 +78,7 @@ export type ZhHansFoundationResultStoryProps = {
     scoringVersion: number
     localeCopyVersion: number
   }
+  share: ReactNode
   utility: ReactNode
 }
 
@@ -151,7 +153,9 @@ export function ZhHansFoundationResultStory(
       copy: (
         <>
           <p>
-            基础模型在四种理论传统和两种克制姿态之间注册了八个参照解释。高亮位置分别表示当前领先家族和最近替代家族在本结果姿态中的位置。
+            四种理论传统各有两种战略姿态，共有八个参照解释。{midpointPosture
+              ? "你的克制分数处于中点，因此图中没有选定任何一种姿态。"
+              : "高亮位置表示两种最接近的理论传统在本结果姿态中的位置。"}
           </p>
           <p>
             这张矩阵只是一套参照系统，不用于给人排序，也不表示任何人口类别。
@@ -228,12 +232,14 @@ export function ZhHansFoundationResultStory(
         {!ambiguous && !midpoint && <p className={frontispiece.qualification}>{foundationLensSubtitle(props.lowDifferentiation ? [props.primaryFamily, props.runnerUpFamily] : [props.primaryFamily], "zh-Hans")}</p>}
         {!ambiguous && !midpoint && <p className={frontispiece.qualification}>{heading.title}</p>}
         <p className={frontispiece.frontispieceLead}>{ambiguous ? ambiguityCopy.summary : interpretation?.summary ?? heading.lead}</p>
-        <a href={ambiguous ? "#dimensions" : "#nearest"} className="cta-primary print-hidden">查看这份解释</a>
-        {!props.legacy && props.resultTier === "core" ? <p><NextLink href={props.nextAction.href}>{props.nextAction.label}</NextLink></p> : null}
+        <div className={frontispiece.readingActions}>
+          <a href={ambiguous ? "#dimensions" : "#nearest"} className="cta-primary print-hidden">查看这份解释</a>
+          {props.share}
+        </div>
       </header>
       <section className={frontispiece.openingPayoff} aria-label="结果要点">
-        {midpointPosture && <p>克制维度处于中点，无法据此确定战略姿态。</p>}
-        <p className="result-scope">{ambiguous ? null : heading.lead}</p>
+        {!ambiguous && <p className="result-scope">{midpoint?.summary ?? heading.lead}</p>}
+        {midpoint && props.presentation.kind === "two-way-tie" && <p>{heading.lead}</p>}
         {ambiguous ? <p>{ambiguityCopy.candidates}</p> : <>
           <p>解释性位置关注世界政治由哪些力量驱动；战略位置关注施加优势的限度；规范性位置关注正义何时可以优先于既有秩序。</p>
           <details><summary>名称、编码与题组</summary><p>规范英文名称：{props.archetype.name}{midpoint ? "。编码在中点仍会指定方向。" : ""}</p><p>{props.archetypeCode}</p><p>{heading.eyebrow}</p><p>{props.strategyLabel} · {props.normativeLabel}</p></details>
@@ -241,7 +247,11 @@ export function ZhHansFoundationResultStory(
 
       </section>
 
+      <FoundationFriendCompare key={props.payload} payload={props.payload} locale="zh-Hans" />
       <FoundationLocalEvidence payload={props.payload} showPairEvidence={!ambiguous} locale="zh-Hans" />
+      {!props.legacy && props.resultTier === "core" && (
+        <p className={frontispiece.followUp}><span>可选的后续题目</span> <NextLink href={props.nextAction.href}>{props.nextAction.label}</NextLink></p>
+      )}
       <section id="dimensions" className={frontispiece.evidenceSection}><FoundationDimensionSummary scores={props.presentation.dimensionScores} locale="zh-Hans" /></section>
       <div className={styles.storyBody}>
         <div
@@ -408,7 +418,7 @@ function ZhHansContributionView({
       <ol className={styles.contributionList}>
         {rows.map((row) => {
           const magnitude = Math.abs(row.signedContribution) / maxMagnitude
-          const signedValue = `${row.signedContribution >= 0 ? "+" : ""}${row.signedContribution.toFixed(3)}`
+          const signedValue = formatFoundationContribution(row.signedContribution)
           const sign = row.signedContribution >= 0 ? "positive" : "negative"
           const contributionStyle = {
             "--zh-contribution-size": magnitude,
@@ -436,7 +446,7 @@ function ZhHansContributionView({
         })}
       </ol>
       <p className={styles.visualNote}>
-        正值计入{primaryLabel}，负值计入{runnerUpLabel}。数值保留三位小数；确定性测试另行核对评分函数最后的两位小数舍入步骤。
+        正值偏向{primaryLabel}，负值偏向{runnerUpLabel}。数值最多保留两位小数。
       </p>
     </div>
   )

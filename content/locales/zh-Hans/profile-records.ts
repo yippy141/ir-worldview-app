@@ -10,7 +10,7 @@ export const zhHansProfileRecordsUi = {
   },
   empty: {
     eyebrow: "我的画像",
-    title: "这台设备尚未保存画像记录。",
+    title: "这台设备尚未保存问卷结果或视角演练记录。",
     body: "你可以先完成基础问卷，也可以打开独立的专题问卷。系统会分别保存各类结果，不会合成为一个总分。",
     action: "开始简体中文基础问卷",
     map: "先浏览世界观地图",

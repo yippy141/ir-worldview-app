@@ -1,3 +1,5 @@
+import { currentCaseContent } from "@/content/locales/current-cases"
+import type { Locale } from "@/i18n/routing"
 import type {
   CompletedCurrentCaseResponse,
   CurrentCase,
@@ -50,28 +52,53 @@ export function toCurrentCasePublicRecord(record: CurrentCase): CurrentCasePubli
   return publicRecord
 }
 
-export function getCurrentCaseOption(
-  record: Pick<CurrentCase, "decision">,
+/** Only these public fields are needed to reopen a local case judgment in Profile. */
+export function toCaseJudgmentRecord(record: CurrentCasePublicRecord) {
+  return {
+    id: record.id,
+    slug: record.slug,
+    version: record.version,
+    title: record.title,
+    decision: { options: record.decision.options.map(({ id, label }) => ({ id, label })) },
+    reasoningTags: record.reasoningTags.map(({ id }) => ({ id })),
+    worldviewReadings: record.worldviewReadings.map(({ profileId }) => ({ profileId })),
+  }
+}
+
+export type CaseJudgmentRecord = ReturnType<typeof toCaseJudgmentRecord>
+
+export function getCurrentCaseOption<Option extends { id: string; label: string }>(
+  record: { decision: { options: readonly Option[] } },
   optionId: string,
 ) {
   return record.decision.options.find((option) => option.id === optionId) ?? null
 }
 
 export function describeCurrentCaseMovement(
-  record: Pick<CurrentCase, "decision">,
+  record: Pick<CaseJudgmentRecord, "decision">,
   response: CompletedCurrentCaseResponse,
+  locale: Locale = "en",
 ) {
-  const initial = getCurrentCaseOption(record, response.initialOptionId)?.label ?? "Initial option"
-  const final = getCurrentCaseOption(record, response.selectedOptionId)?.label ?? "Final option"
-  const confidenceChanged = response.initialConfidence !== response.confidence
+  const copy = currentCaseContent(locale).flow
+  const initial = getCurrentCaseOption(record, response.initialOptionId)?.label ?? response.initialOptionId
+  const final = getCurrentCaseOption(record, response.selectedOptionId)?.label ?? response.selectedOptionId
 
   if (response.initialOptionId !== response.selectedOptionId) {
-    return `You moved from “${initial}” to “${final}”. Confidence went from ${response.initialConfidence} to ${response.confidence} out of 5.`
+    return copy.movementChanged(
+      initial,
+      final,
+      response.initialConfidence,
+      response.confidence,
+    )
   }
 
-  if (confidenceChanged) {
-    return `You kept “${final}”. Confidence went from ${response.initialConfidence} to ${response.confidence} out of 5.`
+  if (response.initialConfidence !== response.confidence) {
+    return copy.movementConfidenceChanged(
+      final,
+      response.initialConfidence,
+      response.confidence,
+    )
   }
 
-  return `You kept “${final}” with confidence at ${response.confidence} out of 5.`
+  return copy.movementUnchanged(final, response.confidence)
 }

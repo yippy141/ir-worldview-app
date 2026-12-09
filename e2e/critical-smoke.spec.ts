@@ -4,6 +4,7 @@ import { expect, test, type Page } from "@playwright/test"
 import {
   getActivePublishedLaunchCurrentCase,
   getPublishedCurrentCases,
+  getPublishedCurrentCaseBySlug,
 } from "../lib/current-cases/catalog"
 import {
   formatArchetypeCodeSpeech,
@@ -156,7 +157,7 @@ test("Current Case resumes, records movement, and appears in My Profile", async 
   await expect(page.getByRole("checkbox", { name: "Urgent capability" })).toBeChecked()
 
   await page.getByRole("button", { name: "See the worldview readings" }).click()
-  await expect(page.getByRole("heading", { name: "Compare four readings of the case" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Compare 4 readings of the case" })).toBeVisible()
   await page.getByRole("button", { name: "Test an assumption" }).click()
   await page.getByRole("radio", {
     name: "It changes which option comes first; my conclusion stays the same.",
@@ -182,12 +183,18 @@ test("Current Case resumes, records movement, and appears in My Profile", async 
 
   await page.getByRole("link", { name: "View current judgments in Profile" }).click()
   await expect(page).toHaveURL(/\/profile$/)
-  await expect(page.getByRole("heading", { name: "How your calls moved in live cases" })).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Your case judgments" })).toBeVisible()
   await expect(page.getByText(/You moved from/)).toBeVisible()
+
+  await page.goto("/zh/profile")
+  const judgments = page.getByRole("region", { name: "你的案例判断如何变化" })
+  await expect(judgments.getByText(/你的选择从/)).toBeVisible()
+  await judgments.getByRole("link", { name: "查看判断" }).click()
+  await expect(page.getByRole("heading", { name: "假设变化后的判断" })).toBeVisible()
 })
 
 test("Current Case shares a case-only invitation without an answer-bearing API", async ({ page }) => {
-  const record = getPublishedCurrentCases()[0] ?? null
+  const record = getPublishedCurrentCaseBySlug("europe-missile-defence-coalition-ukraine")
   expect(record).not.toBeNull()
   if (!record) return
 
@@ -255,13 +262,12 @@ test("Foundation review generates a result, share link, and saved Profile", asyn
   await expect(resultStory.getByRole("heading", { level: 1 })).toHaveText("All dimensions at the midpoint")
   await expect(resultStory.locator('[data-foundation-story-chapter="nearest"]')).toHaveCount(0)
   await expect(resultStory.locator("[data-foundation-dimensions] li")).toHaveCount(7)
-  const resultActions = resultStory.locator("footer")
+  const resultActions = resultStory.locator('header[aria-labelledby="foundation-result-heading"]')
   await resultActions
     .getByRole("button", { name: "Copy share link", exact: true })
-    .first()
     .click()
   await expect(
-    resultActions.getByRole("button", { name: "Link copied!", exact: true }).first(),
+    resultActions.getByRole("button", { name: "Link copied", exact: true }),
   ).toBeVisible()
   const shareUrl = await page.evaluate(() => navigator.clipboard.readText())
   expect(shareUrl).toBe(page.url())
@@ -898,7 +904,7 @@ test("invalid Foundation result shows a plain recovery path", async ({ page }) =
 })
 
 test("coarse measurement uses the allowlist and honors local opt-out", async ({ page }) => {
-  const record = getPublishedCurrentCases()[0] ?? null
+  const record = getPublishedCurrentCaseBySlug("europe-missile-defence-coalition-ukraine")
   expect(record).not.toBeNull()
   if (!record) return
   const events: Array<{

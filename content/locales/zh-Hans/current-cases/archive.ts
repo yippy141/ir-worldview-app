@@ -1,9 +1,20 @@
 export const zhHansCurrentCaseArchive = {
+  judgments: {
+    eyebrow: "案例记录",
+    title: "你的案例判断如何变化",
+    browse: "浏览案例",
+    intro: "这里保存你在各个案例中的选择。基础问卷单独计分。",
+    empty: "打开一个案例，先作出判断，再看看新证据会不会改变你的选择。",
+    unavailable: "浏览器未能读取已保存的案例记录。",
+    draftStep: (step: string) => `草稿 · ${step}`,
+    saved: "作答进度已保存在这台设备上。",
+    version: (version: number) => `案例第 ${version} 版`,
+  },
   eyebrow: "当前案例",
   title: "研判当前案例",
   recentTitle: "近期案例",
   intro:
-    "将你的世界观用于研判现实中的地缘政治与经济热点。每篇案例简报都以有据可查的历史决策时间窗为基础。",
+    "选择一个案例，根据当时能查到的证据，想一想你会如何决定。再看看其他人的理由会不会改变你的判断。",
   privacyNote:
     "回答和未完成的草稿只保存在当前浏览器。每条记录都会标明证据时间窗、来源和更正状态。",
   categories: {

@@ -172,7 +172,10 @@ test("all actual AI labels, alternative outputs and exact ties remain distinct f
   await expect(page.locator('[data-drawn-mark]')).toHaveCount(0)
  }
  for(const size of sizes) {await page.setViewportSize(size);await page.goto(`/ai/results/${fixtures.governance.coordinationArchitect.payload}`);await screenshot(page,`${size.width}-ai-coordination`);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)}
- await page.goto(`/ai/results/${fixtures.tie}`);await expect(page.getByText(/share the exact leading model score/)).toBeVisible()
+ await page.goto(`/ai/results/${fixtures.tie}`)
+ const tiedResult = page.locator('[data-ai-lead="tied"]')
+ await expect(tiedResult.getByText(/share the highest score on the positions stored in this link/)).toBeVisible()
+ await expect(tiedResult.locator('[data-ai-mark]')).toHaveCount(Object.keys(fixtures.governance).length)
  await screenshot(page,'390-ai-tie')
 })
 

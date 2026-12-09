@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
-import { getPublishedCurrentCases } from "../lib/current-cases/catalog"
+import { currentCaseContent } from "../content/locales/current-cases"
+import { getCurrentCaseDestination, getCurrentCaseEntry } from "../lib/current-cases/routes"
+import { getPublishedCurrentCaseBySlug, getPublishedCurrentCases } from "../lib/current-cases/catalog"
 import {
   PROFILE_STORAGE_KEY,
   QUIZ_STORAGE_KEY,
@@ -366,20 +368,59 @@ test("approved Chinese long-form routes never silently render unapproved English
   }
 })
 
-test("English and Chinese /current routes preserve locale when no launch case is active", async ({ page }) => {
-  await page.goto("/current")
-  await expect(page).toHaveURL(/\/cases$/)
-  await expect(page.getByRole("heading", { name: "Assess a case" })).toBeVisible()
-  await expect(page.locator("li").getByText("Current case", { exact: true })).toHaveCount(0)
+test("English and Chinese home and /current agree on the available case", async ({ page }) => {
+  for (const locale of ["en", "zh-Hans"] as const) {
+    const prefix = locale === "zh-Hans" ? "/zh" : ""
+    const destination = getCurrentCaseDestination(locale)
+    await page.goto(prefix || "/")
+    const entry = page.getByRole("link", { name: getCurrentCaseEntry(locale).label, exact: true })
+    await expect(entry).toHaveAttribute("href", destination)
+    await entry.click()
+    await expect(page).toHaveURL(url => url.pathname === destination)
+    await page.goto(`${prefix}/current`)
+    await expect(page).toHaveURL(url => url.pathname === destination)
+  }
 
-  await page.goto("/zh/current")
-  await expect(page).toHaveURL(/\/zh\/cases$/)
+  await page.goto("/zh/cases")
   await expect(page.getByRole("heading", { name: "研判当前案例" })).toBeVisible()
-  await expect(page.locator("li").getByText("当前案例", { exact: true })).toHaveCount(0)
   for (const record of getPublishedCurrentCases()) {
     await expect(page.locator(`main li:has(a[href="/zh/cases/${record.slug}"])`)).toContainText("证据更新至")
   }
 })
+
+for (const locale of ["en", "zh-Hans"] as const) {
+  test(`the Brazil aircraft judgment leads to Foundation in ${locale}`, async ({ page }) => {
+    const prefix = locale === "en" ? "" : "/zh"
+    const slug = "brazil-aircraft-tariff-decision"
+    const path = `${prefix}/cases/${slug}`
+    const flow = currentCaseContent(locale).flow
+    await page.goto(path)
+    await page.getByRole("link", { name: flow.sourceLedger }).click()
+    await expect(page).toHaveURL(url => url.pathname === `${path}/sources`)
+    await expect(page.locator('a[href*="ds646_e.htm"]').first()).toBeVisible()
+    await page.goBack()
+    await page.getByRole("button", { name: flow.makeFirstJudgment }).click()
+    await page.locator('input[name="initial-option"][value="aircraft-exemption"]').check()
+    await page.locator('input[name="initial-confidence"][value="3"]').check()
+    await page.getByRole("button", { name: flow.continue, exact: true }).click()
+    await page.getByRole("checkbox").first().check()
+    await page.getByRole("button", { name: flow.seeReadings }).click()
+    await expect(page.getByRole("heading", { name: flow.readingsHeading(3) })).toBeVisible()
+    await page.getByRole("button", { name: flow.testAssumption }).click()
+    await page.locator('input[name="assumption-challenge"][value="priority"]').check()
+    await page.getByRole("button", { name: flow.makeFinalJudgment }).click()
+    await page.locator('input[name="final-option"][value="legal-case"]').check()
+    await page.locator('input[name="final-confidence"][value="4"]').check()
+    await page.getByRole("button", { name: flow.seeMovement }).click()
+    await expect(page.getByText(flow.saved, { exact: true })).toBeVisible()
+    const next = page.getByRole("region", { name: /Foundation questionnaire|开始基础问卷/ }).getByRole("link")
+    await expect(next).toHaveAttribute("href", `${prefix}/quiz`)
+    await next.click()
+    await expect(page).toHaveURL(url => url.pathname === `${prefix}/quiz`)
+    await page.goBack()
+    await expect(page.getByRole("heading", { name: flow.movementHeading })).toBeVisible()
+  })
+}
 
 test("Current Case keeps its locale-neutral draft IDs and step across language switching", async ({ page }) => {
   const current = getPublishedCurrentCases()[0] ?? null
@@ -402,6 +443,13 @@ test("Current Case keeps its locale-neutral draft IDs and step across language s
 
   await page.getByRole("link", { name: "Switch to Simplified Chinese" }).first().click()
   await expect(page).toHaveURL(new RegExp(`/zh/cases/${current.slug}$`))
+  await expect(page.getByRole("heading", { name: "哪些理由影响了你的初步判断？" })).toBeVisible()
+  await expect(page.locator('input[type="checkbox"]').first()).toBeChecked()
+
+  await page.goto("/zh/profile")
+  const judgments = page.getByRole("region", { name: "你的案例判断如何变化" })
+  await expect(judgments.getByText("草稿 · 判断依据")).toBeVisible()
+  await judgments.getByRole("link", { name: "继续作答" }).click()
   await expect(page.getByRole("heading", { name: "哪些理由影响了你的初步判断？" })).toBeVisible()
   await expect(page.locator('input[type="checkbox"]').first()).toBeChecked()
 })
@@ -531,7 +579,7 @@ test("World Stage sends only its origin to the restricted Mapbox token", async (
 test.describe("390px Simplified Chinese shell", () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  const current = getPublishedCurrentCases()[0] ?? null
+  const current = getPublishedCurrentCaseBySlug("europe-missile-defence-coalition-ukraine")
   const dynamicPaths = current
     ? [`/zh/cases/${current.slug}`, `/zh/cases/${current.slug}/sources`]
     : []

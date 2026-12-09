@@ -231,22 +231,29 @@ const response: CompletedCurrentCaseResponse = {
   localeCopyVersion: 1,
 }
 
-test("the production catalog preserves the three approved records without a stale launch", () => {
+test("the December aircraft case keeps the earlier July decisions and their saved IDs available", () => {
+  const referenceDate = "2026-12-09"
   assert.equal(CURRENT_CASE_CATALOG_STATUS, "approved-research-pack")
-  assert.equal(currentCaseCatalog.length, 3)
-  assert.deepEqual(validateCurrentCaseCatalogForPublication(), {
+  assert.deepEqual(validateCurrentCaseCatalogForPublication(currentCaseCatalog, { referenceDate }), {
     ok: true,
     errors: [],
   })
-  assert.deepEqual(
-    validateCurrentCaseCatalogForPublication(currentCaseCatalog, {
-      referenceDate: "2026-08-06",
-    }),
-    { ok: true, errors: [] },
-  )
-  assert.equal(getPublishedCurrentCases().length, 3)
-  assert.equal(getActivePublishedLaunchCurrentCase(), null)
-  assert.equal(getLatestPublishedCurrentCase(), null)
+  const published = getPublishedCurrentCases()
+  assert.deepEqual(published.filter(record => record.launchRole === "archive").map(record => record.slug).sort(), [
+    "europe-missile-defence-coalition-ukraine",
+    "south-china-sea-award-at-ten",
+    "us-brazil-section-301-tariffs",
+  ])
+  const aircraft = getLatestPublishedCurrentCase(currentCaseCatalog, { referenceDate })
+  assert.equal(aircraft?.slug, "brazil-aircraft-tariff-decision")
+  assert.ok(aircraft)
+  assert.notEqual(aircraft.id, published.find(record => record.slug === "us-brazil-section-301-tariffs")?.id)
+  assert.equal(getActivePublishedLaunchCurrentCase(currentCaseCatalog, { referenceDate: "2026-12-31" }), null)
+  assert.ok(aircraft.nextRoutes.some(route => route.href === "/quiz"))
+  assert.ok(aircraft.nextRoutes.some(route => route.href === "/cases/us-brazil-section-301-tariffs"))
+  for (const locale of ["en", "zh-Hans"] as const) {
+    assert.match(currentCaseContent(locale).flow.readingsHeading(aircraft.worldviewReadings.length), /3/)
+  }
 })
 
 test("a complete reviewed case satisfies the publication contract", () => {
