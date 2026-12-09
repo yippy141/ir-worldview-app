@@ -162,7 +162,7 @@ export default async function AiResultPage(
         {/* ── 1. Verdict ── */}
         <ResultReveal domain="ai" payload={payload}><header className={frontispiece.hero} data-ai-lead={hasTiedLead ? "tied" : savedLabelLeads ? "leading" : "saved-nonleading"}>
           <p className="eyebrow">AI Governance</p>
-          {hasTiedLead ? <div className="ai-tied-marks">{tiedKeys.map(key => <div key={key}><AiArchetypeMark archetype={key} /><p>{resolved.scoring.archetypeLabels[key]}</p></div>)}</div> : <AiArchetypeMark archetype={decoded.ak} />}
+          {!hasTiedLead && <AiArchetypeMark archetype={decoded.ak} />}
           <h1>{hasTiedLead ? "Co-leading AI readings" : archetypeLabel}</h1>
           {lead.qualification && <p>{lead.qualification}</p>}
           {hasTiedLead && !savedLabelLeads && <p>The original result named {archetypeLabel}. Rounding the positions changes which readings lead.</p>}
@@ -182,6 +182,12 @@ export default async function AiResultPage(
               View Profile
             </Link>
           </div>
+          {hasTiedLead && <div className="ai-tied-marks">
+            {tiedKeys.map(key => <div key={key}>
+              <AiArchetypeMark archetype={key} size="compact" />
+              <p>{resolved.scoring.archetypeLabels[key]}</p>
+            </div>)}
+          </div>}
         </header></ResultReveal>
 
         <p className="result-scope">{interpretation.scope}</p>
