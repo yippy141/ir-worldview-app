@@ -162,25 +162,30 @@ for (const locale of ["en", "zh"] as const) {
     })
     await page.goto(`${locale === "zh" ? "/zh" : ""}${resultPath}`)
     const share = page.getByRole("button", { name: locale === "zh" ? "分享结果" : "Share result", exact: true })
-    await expect(share.first()).toBeVisible()
-    for (const button of await share.all()) await button.click()
+    await expect(share).toHaveCount(1)
+    await share.click()
     const calls = await page.evaluate(() => (window as unknown as { shareCalls: ShareData[] }).shareCalls)
-    expect(calls).toHaveLength(locale === "zh" ? 1 : 2)
-    for (const call of calls) {
-      expect(call.text).not.toMatch(/My IR|我的/)
-      expect(call.url).toBe(page.url())
-    }
-    await page.getByRole("button", { name: locale === "zh" ? "复制链接" : "Copy link", exact: true }).click()
-    await expect(page.getByRole("button", { name: locale === "zh" ? "无法自动复制" : "Copy unavailable", exact: true })).toHaveCount(2)
-    if (locale === "en") {
-      await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: async () => { throw new Error("Share failed") } }) })
-      await page.locator(".result-card-hero__share").click()
-      await expect(page.locator(".result-card-hero__share")).toHaveText("Copy unavailable")
-    }
-    for (const input of await page.locator(".share-copy-fallback input").all()) await expect(input).toHaveValue(page.url())
+    expect(calls).toHaveLength(1)
+    expect(calls[0].text).not.toMatch(/My IR|我的/)
+    expect(calls[0].url).toBe(page.url())
+
+    // Cancelling the native sheet should leave the clipboard alone.
+    await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: async () => { throw new DOMException("Cancelled", "AbortError") } }) })
+    await share.click()
+    await expect(share).toBeVisible()
+    await expect(page.locator(".share-copy-fallback input")).toHaveCount(0)
+
+    await page.evaluate(() => { Object.defineProperty(navigator, "share", { value: async () => { throw new Error("Share failed") } }) })
+    await share.click()
+    const retry = page.getByRole("button", { name: locale === "zh" ? "无法自动复制" : "Copy unavailable", exact: true })
+    await expect(retry).toHaveCount(1)
+    const manual = page.locator(".share-copy-fallback input")
+    await expect(manual).toHaveValue(page.url())
+    await expect(manual).toBeFocused()
     await page.evaluate(() => { document.execCommand = () => true })
-    await page.getByRole("button", { name: locale === "zh" ? "无法自动复制" : "Copy unavailable", exact: true }).nth(1).click()
-    await expect(page.getByRole("button", { name: locale === "zh" ? "链接已复制" : "Link copied!", exact: true })).toHaveCount(2)
+    await retry.click()
+    await expect(page.getByRole("button", { name: locale === "zh" ? "链接已复制" : "Link copied", exact: true })).toHaveCount(1)
+    await expect(page.locator(".share-copy-fallback input")).toHaveCount(0)
   })
 }
 

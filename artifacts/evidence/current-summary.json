@@ -7812,7 +7812,7 @@
         "jsonPath": null,
         "key": "GET",
         "kind": "internal",
-        "line": 31,
+        "line": 33,
         "match": "result payload",
         "matched": "result payload",
         "priority": "P0",
@@ -8371,28 +8371,6 @@
         "rule": "product-self-narration",
         "severity": "P1",
         "source": "Each score reports a response direction within this module. The prose uses this registered form’s model; the scale midpoint is not a population average. Its endpoint labels name the two directions; they are not empirical bounds",
-        "strict": false,
-        "suggestedAction": "Name what the reader did or will see. Move storage and calculation notes to Method or one disclosure."
-      },
-      {
-        "action": "Name what the reader did or will see. Move storage and calculation notes to Method or one disclosure.",
-        "audience": "public",
-        "contentKey": "CurrentJudgmentsSection.p",
-        "context": "content-key:components/profile/current-judgments-section.tsx#CurrentJudgmentsSection.p",
-        "copyKey": "CurrentJudgmentsSection.p",
-        "file": "components/profile/current-judgments-section.tsx",
-        "jsonPath": null,
-        "key": "CurrentJudgmentsSection.p",
-        "kind": "self-narration",
-        "line": 43,
-        "match": "stay separate",
-        "matched": "stay separate",
-        "priority": "P1",
-        "reason": "The sentence describes the product's internal objects instead of the reader's question, decision, or result.",
-        "route": null,
-        "rule": "product-self-narration",
-        "severity": "P1",
-        "source": "These choices stay separate from Foundation scoring.",
         "strict": false,
         "suggestedAction": "Name what the reader did or will see. Move storage and calculation notes to Method or one disclosure."
       },
@@ -10804,7 +10782,7 @@
         "jsonPath": null,
         "key": "evidence.question",
         "kind": "punctuation",
-        "line": 1152,
+        "line": 1153,
         "match": "—",
         "matched": "—",
         "priority": "P1",
@@ -10867,7 +10845,7 @@
         "priority": "P0"
       },
       {
-        "count": 123,
+        "count": 122,
         "priority": "P1"
       },
       {

@@ -31,7 +31,7 @@ export const englishCurrentCaseFlow = {
   reasoningIntro: "Add any reasons that mattered. This step is optional and does not change a score.",
   optionalReasoningTags: "Optional reasoning tags",
   seeReadings: "See the worldview readings",
-  readingsHeading: "Compare four readings of the case",
+  readingsHeading: (count: number) => `Compare ${count} readings of the case`,
   readingsIntro:
     "Each reading emphasizes a different cause and policy risk. Open any that challenge the reasons behind your first judgment.",
   openWorldviewProfile: "Open Decision Pattern",
@@ -133,6 +133,17 @@ export const englishCurrentCaseSharing = {
 } as const
 
 export const englishCurrentCaseArchive = {
+  judgments: {
+    eyebrow: "Current Cases",
+    title: "Your case judgments",
+    browse: "Browse Current Cases",
+    intro: "Revisit your first choice and what you decided after reading more. Only questionnaire answers count toward your Foundation result.",
+    empty: "Open a case to make your first call and test it against the evidence.",
+    unavailable: "This browser could not read your saved case judgments.",
+    draftStep: (step: string) => `Draft · ${step}`,
+    saved: "Progress is saved on this device.",
+    version: (version: number) => `case v${version}`,
+  },
   eyebrow: "Current Case",
   title: "Assess a current case",
   recentTitle: "Recent cases",

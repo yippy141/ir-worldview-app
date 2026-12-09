@@ -1,4 +1,5 @@
-import { aiPayloadToAxisScores, decodeAiPayload } from "@/lib/ai-governance-share"
+import { aiPayloadToAxisScores, decodeAiPayload, resolveAiPayload } from "@/lib/ai-governance-share"
+import { aiResultLead } from "@/lib/results/ai-result-lead"
 import { getModuleDefinition, resolveModulePayload } from "@/lib/modules/framework"
 import { buildFoundationNarrative } from "@/lib/narrative/foundation"
 import { getPerspectiveDefinition, isPerspectiveId } from "@/lib/perspectives/catalog"
@@ -675,20 +676,22 @@ function buildAiGovernanceSnapshot(
   shared: ProfileShareAiV2,
   _locale: Locale,
 ): AiGovernanceSnapshot | null {
-  const decoded = decodeAiPayload(shared.p)
-  if (!decoded) return null
+  const resolved = resolveAiPayload(shared.p)
+  if (!resolved) return null
+  const decoded = resolved.payload
+  const lead = aiResultLead(resolved)
   return {
     timestamp: shared.t,
     payload: shared.p,
     resultPath: `/ai/results/${shared.p}`,
     archetypeKey: decoded.ak,
-    archetypeLabel: shared.l,
+    archetypeLabel: lead.title,
     riskLens: decoded.rl,
     paceModifier: decoded.pm,
     geopoliticsModifier: decoded.gm,
     axisScores: aiPayloadToAxisScores(decoded),
-    summary: shared.s,
-    governingInstinct: shared.gi,
+    summary: lead.qualification ?? shared.s,
+    governingInstinct: lead.qualification ?? shared.gi,
     ...LEGACY_ENGLISH_PROVENANCE,
     legacyEnglishCopy: {
       resultPath: `/ai/results/${shared.p}`,

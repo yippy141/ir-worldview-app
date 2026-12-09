@@ -492,7 +492,7 @@ test("module results retain an optional Profile route after evidence; AI retains
       if (await page.locator('[data-ai-lead="saved-nonleading"]').count()) {
         // Preserved legacy names need a nearby qualification. Its extra text
         // may move this action below the first viewport; it remains reachable.
-        await expect(page.getByText(/is no longer the top-scoring approach/)).toBeVisible()
+        await expect(page.locator("[data-ai-lead]").getByText(/On the rounded positions stored in this link/)).toBeVisible()
         await action.scrollIntoViewIfNeeded()
         await expect(action).toBeInViewport()
         continue
@@ -775,52 +775,22 @@ for (const nativeShare of [false, true] as const) {
       }
     }, nativeShare)
     await page.goto(`/results/${FOUNDATION_PAYLOAD}`)
-    const footer = page.locator(
-      "[data-foundation-result-story] > footer",
-    )
-    await expect(footer).toBeVisible()
-    const actions = footer
-      .getByRole("button", { name: "Save as PDF", exact: true })
-      .locator("..")
-    await expect(actions).toBeVisible()
+    const story = page.locator("[data-foundation-result-story]")
+    const header = story.locator('header[aria-labelledby="foundation-result-heading"]')
+    const control = header.getByRole("button", { name: nativeShare ? "Share result" : "Copy share link", exact: true })
+    await expect(control).toBeVisible()
+    await expect(story.getByRole("button", { name: /^(Share result|Copy share link|Copy link)$/ })).toHaveCount(1)
+    await expect(control).toHaveAttribute("aria-live", "polite")
 
-    if (nativeShare) {
-      await expect(
-        actions.getByRole("button", { name: "Share result", exact: true }),
-      ).toBeVisible()
-      await expect(
-        actions.getByRole("button", { name: "Copy link", exact: true }),
-      ).toBeVisible()
-    } else {
-      await expect(
-        actions.getByRole("button", { name: "Copy share link", exact: true }),
-      ).toBeVisible()
-      await expect(
-        actions.getByRole("button", { name: "Copy link", exact: true }),
-      ).toHaveCount(0)
-      const primaryCopy = actions.getByRole("button", {
-        name: "Copy share link",
-        exact: true,
-      })
-      await expect(primaryCopy).toHaveAttribute("aria-live", "polite")
-      await primaryCopy.click()
-      await expect(
-        actions.getByRole("button", { name: "Copy unavailable", exact: true }),
-      ).toBeVisible()
-      const fallback = actions.getByLabel("Foundation share link")
-      await expect(fallback).toBeVisible()
-      await expect(fallback).toHaveValue(page.url())
+    if (!nativeShare) {
+      await control.click()
+      await expect(header.getByRole("button", { name: "Copy unavailable", exact: true })).toBeVisible()
+      await expect(header.getByLabel("Share link", { exact: true })).toHaveValue(page.url())
     }
 
-    await expect(
-      actions.getByRole("button", { name: "Save as PDF", exact: true }),
-    ).toBeVisible()
-    await expect(
-      actions.getByRole("button", {
-        name: "Retake the Foundation questionnaire",
-        exact: true,
-      }),
-    ).toBeVisible()
+    const footer = story.locator("footer")
+    await expect(footer.getByRole("button", { name: "Save as PDF", exact: true })).toBeVisible()
+    await expect(footer.getByRole("button", { name: "Retake the Foundation questionnaire", exact: true })).toBeVisible()
   })
 }
 

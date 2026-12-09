@@ -23,12 +23,13 @@ export function getPublishedZhHansCurrentCases(
 export function localizePublishedCurrentCases(
   canonicalCases: readonly CurrentCase[],
 ): ZhHansCurrentCaseRecord[] {
-  return canonicalCases.map((canonical) => {
+  return canonicalCases.flatMap((canonical) => {
     const localized = zhHansCurrentCaseById[canonical.id]
-    if (!localized) {
-      throw new Error(`Missing zh-Hans Current Case localization for ${canonical.id}.`)
-    }
-    return localized
+    return localized?.publicationStatus === "published" &&
+      localized.slug === canonical.slug &&
+      localized.version === canonical.version
+      ? [localized]
+      : []
   })
 }
 

@@ -1,3 +1,4 @@
+import type { CaseJudgmentRecord } from "@/lib/current-cases/presentation"
 import {
   CURRENT_CASE_CHALLENGE_RESPONSE_IDS,
   CURRENT_CASE_RESPONSE_STORAGE_KEY,
@@ -5,7 +6,6 @@ import {
   CURRENT_CASE_STEP_IDS,
   isCurrentCaseConfidence,
   type CompletedCurrentCaseResponse,
-  type CurrentCase,
   type CurrentCaseDraft,
   type CurrentCaseResponseStore,
 } from "@/lib/current-cases/types"
@@ -136,10 +136,7 @@ export function getLatestCurrentCaseResponse(
 
 export function isResponseForCurrentCase(
   response: CompletedCurrentCaseResponse,
-  record: Pick<
-    CurrentCase,
-    "id" | "slug" | "version" | "decision" | "worldviewReadings" | "reasoningTags"
-  >,
+  record: Omit<CaseJudgmentRecord, "title">,
 ) {
   const optionIds = new Set(record.decision.options.map((option) => option.id))
   const readingIds = new Set(record.worldviewReadings.map((reading) => reading.profileId))
@@ -162,10 +159,7 @@ export function isResponseForCurrentCase(
 
 export function isDraftForCurrentCase(
   draft: CurrentCaseDraft,
-  record: Pick<
-    CurrentCase,
-    "id" | "slug" | "version" | "decision" | "worldviewReadings" | "reasoningTags"
-  >,
+  record: Omit<CaseJudgmentRecord, "title">,
 ) {
   const optionIds = new Set(record.decision.options.map((option) => option.id))
   const readingIds = new Set(record.worldviewReadings.map((reading) => reading.profileId))

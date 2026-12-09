@@ -8,7 +8,7 @@ import { EvidenceControls } from "@/components/reading/evidence-controls"
 import { buildAiInterpretation, aiAxisReading, aiComparisonTerms } from "@/lib/results/ai-interpretation"
 import { aiAxisPoles } from "@/lib/ai-governance-results"
 import frontispiece from "@/components/results/ai-frontispiece.module.css"
-import type { AiArchetypeKey } from "@/lib/ai-governance-types"
+import { aiResultLead } from "@/lib/results/ai-result-lead"
 import Link from "next/link"
 import { AiProjectBridge } from "@/components/ai/ai-project-bridge"
 import { AiProfileSync } from "@/components/profile/ai-profile-sync"
@@ -58,9 +58,9 @@ export async function generateMetadata(
     resolved.scoring.archetypeProfiles,
     resolved.scoring.archetypeLabels,
   )
-  const label = resolved.scoring.archetypeLabels[decoded.ak]
-  const title = `${label} result | AI Governance Compass`
-  const description = `Shared AI Governance Compass result: ${deepDive.governingInstinct}`
+  const lead = aiResultLead(resolved, profileResult.archetypeScores)
+  const title = `${lead.title} | AI Governance Compass`
+  const description = lead.qualification ?? deepDive.governingInstinct
 
   return buildAiResultMetadata(title, description)
 }
@@ -137,12 +137,8 @@ export default async function AiResultPage(
   const runnerUpKey = deepDive.comparison.runnerUpKey
   const runnerUpLabel = deepDive.comparison.runnerUpLabel
   const identityCode = [decoded.rl, decoded.pm, decoded.gm]
-  const maximum = Math.max(...Object.values(profileResult.archetypeScores))
-  const tiedKeys = Object.entries(profileResult.archetypeScores).filter(([, value]) => value === maximum).map(([key]) => key as AiArchetypeKey)
-  const tiedLabels = tiedKeys.map(key => resolved.scoring.archetypeLabels[key])
-  const hasTiedLead = tiedLabels.length > 1
-  const savedLabelLeads = tiedKeys.includes(decoded.ak)
-
+  const lead = aiResultLead(resolved, profileResult.archetypeScores)
+  const { keys: tiedKeys, tied: hasTiedLead, savedLeads: savedLabelLeads } = lead
 
   return (
     <div className="wide-container">
@@ -153,13 +149,13 @@ export default async function AiResultPage(
             payload,
             resultPath: `/ai/results/${payload}`,
             archetypeKey: profileResult.archetypeKey,
-            archetypeLabel,
+            archetypeLabel: lead.title,
             riskLens: decoded.rl,
             paceModifier: decoded.pm,
             geopoliticsModifier: decoded.gm,
             axisScores,
-            summary: profileSummary,
-            governingInstinct: deepDive.governingInstinct,
+            summary: lead.qualification ?? profileSummary,
+            governingInstinct: lead.qualification ?? deepDive.governingInstinct,
           }}
         />
 
@@ -168,8 +164,8 @@ export default async function AiResultPage(
           <p className="eyebrow">AI Governance</p>
           {hasTiedLead ? <div className="ai-tied-marks">{tiedKeys.map(key => <div key={key}><AiArchetypeMark archetype={key} /><p>{resolved.scoring.archetypeLabels[key]}</p></div>)}</div> : <AiArchetypeMark archetype={decoded.ak} />}
           <h1>{hasTiedLead ? "Co-leading AI readings" : archetypeLabel}</h1>
-          {hasTiedLead && <p>{tiedLabels.join(" and ")} share the exact leading model score. The saved label, {archetypeLabel}, does not break that tie.</p>}
-          {!savedLabelLeads && <p>This link stores rounded positions. Recomputed from them, {archetypeLabel} is no longer the top-scoring approach, so the name you were given is kept and the positions below are what the link contains.</p>}
+          {lead.qualification && <p>{lead.qualification}</p>}
+          {hasTiedLead && !savedLabelLeads && <p>The original result named {archetypeLabel}. Rounding the positions changes which readings lead.</p>}
           <p className="result-verdict__code">
             {identityCode.map((part, index) => (
               <span key={part}>
@@ -247,8 +243,8 @@ export default async function AiResultPage(
             <Link href="/profile" className="cta-secondary">View Profile</Link>
             <ResultCardHeroShare
               shareUrl={`/ai/results/${payload}`}
-              title={`AI Governance Compass: ${archetypeLabel}`}
-              text={`My AI governance profile: ${archetypeLabel} · ${decoded.rl} · ${decoded.pm} · ${decoded.gm}`}
+              title={`AI Governance Compass: ${lead.title}`}
+              text={`My AI governance profile: ${lead.title} · ${decoded.rl} · ${decoded.pm} · ${decoded.gm}`}
             />
           </div>
         </section>
@@ -329,7 +325,7 @@ export default async function AiResultPage(
                 <ResearchStatusNotice instrumentLabel="AI Governance Compass" />
                 <AiGovernanceShareActions
                   payload={payload}
-                  archetypeLabel={archetypeLabel}
+                  archetypeLabel={lead.title}
                   riskLens={decoded.rl}
                   paceModifier={decoded.pm}
                   geopoliticsModifier={decoded.gm}

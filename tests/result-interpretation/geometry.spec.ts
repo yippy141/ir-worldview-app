@@ -63,6 +63,11 @@ test("six real AI identities, truthful tied marks, expanded reading and 200 perc
   await page.goto(`/ai/results/${fixtures.tie}`)
   await expect(page.locator("h1")).toHaveText("Co-leading AI readings")
   await expect(page.locator(".ai-tied-marks [data-ai-mark]")).toHaveCount(6)
+  await expect(page).toHaveTitle(/6 co-leading AI readings/)
+  for (const meta of ['meta[property="og:title"]', 'meta[name="twitter:title"]']) {
+    await expect(page.locator(meta)).toHaveAttribute("content", /6 co-leading AI readings/)
+  }
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /share the highest score/)
   await page.setViewportSize({ width: 768, height: 1000 })
   for (const route of ["/ai/atlas", `/ai/results/${sampleAi.payload}`, `/results/${foundation.payload}`, `/zh/results/${foundation.payload}`, moduleJourneyFixture("technology", "analyst").resultPath]) {
     await page.goto(route)

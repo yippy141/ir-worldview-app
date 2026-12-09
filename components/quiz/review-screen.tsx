@@ -3,6 +3,8 @@
 import type { FoundationQuizSession as QuizSession } from "@/lib/foundation-draft-copy"
 
 import { getEnglishFoundationQuestionsForSet as getFoundationQuestionsForSet } from "@/lib/foundation-english-copy"
+import { FoundationComparisonPending } from "@/components/quiz/foundation-comparison-pending"
+import { bindFoundationComparison } from "@/lib/foundation-friend-comparison"
 import { FoundationCopyNotice } from "@/components/quiz/foundation-copy-notice"
 import { foundationDraftCopyVersion, foundationDraftMatchesLocale, foundationDraftCompletion } from "@/lib/foundation-draft-copy"
 import { useEffect, useState } from "react"
@@ -114,6 +116,7 @@ export function ReviewScreen({ locale = "en" }: { locale?: Locale }) {
   const [session, setSession] = useState<QuizSession | null>(null)
   const [ready, setReady] = useState(false)
   const [generating, setGenerating] = useState(false)
+  const [comparisonRequested, setComparisonRequested] = useState(false)
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -253,7 +256,7 @@ export function ReviewScreen({ locale = "en" }: { locale?: Locale }) {
       )
       trackProductEvent("foundation_completed")
       markFreshFoundationResult(payload)
-      router.push(publicPath(locale, `/results/${payload}`))
+      router.push(publicPath(locale, `/results/${payload}`) + bindFoundationComparison(payload, comparisonRequested))
     } catch {
       setGenerating(false)
     }
@@ -277,6 +280,7 @@ export function ReviewScreen({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <div className="stack-lg">
+      <FoundationComparisonPending locale={locale} onChange={setComparisonRequested} />
       <FoundationCopyNotice session={session} locale={locale} onRestart={handleReset} />
       <section className="panel stack-sm">
         <p className="eyebrow">{copy.eyebrow}</p>

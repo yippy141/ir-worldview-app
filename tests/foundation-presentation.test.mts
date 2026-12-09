@@ -56,6 +56,7 @@ test("ambiguous results use dimension-first titles across Profile, metadata and 
     const cardCopy = buildFoundationCardCopy(card.archetype, card.norm, card.presentation)
     assert.equal(cardCopy.name, foundationIdentityTitle(identity))
     assert.equal(cardCopy.readingCode, "Dimension profile")
+    assert.equal(cardCopy.analogue, null)
     for (const locale of ["en", "zh-Hans"] as const) {
       const view = buildLocalizedProfileShareView(profile, locale)!
       assert.equal(view.foundation?.ambiguous, true)
@@ -71,6 +72,10 @@ test("ambiguous results use dimension-first titles across Profile, metadata and 
     assert.equal(JSON.stringify(profile), frozen)
   }
   const result = core(1)
+  const tiedCard = buildFoundationShareCardInput(result, .3675)
+  const tiedCopy = buildFoundationCardCopy(tiedCard.archetype, tiedCard.norm, tiedCard.presentation)
+  assert.match(tiedCopy.gloss, /share the highest score/)
+  assert.equal(tiedCopy.analogue, null)
   const heading = buildFoundationResultHeading({resultTier:"core", questionSet:"core", legacy:false, lowDifferentiation:true, primaryLabel:result.familyLabel, runnerUpLabel:result.runnerUpLabel, presentation:classify(result)})
   assert.match(evidenceFromToken("foundation", encodePayload(buildFoundationSharePayload(result, "en", "core")))!.title, /are tied/)
   assert.match(heading.title, /are tied/)
@@ -124,7 +129,9 @@ test("economic agreement and an unresolved posture travel together without presc
   assert.equal(card.archetype.name, "Dirigisme", "the issued archetype is preserved")
   const cardCopy = buildFoundationCardCopy(card.archetype, card.norm, card.presentation)
   assert.equal(cardCopy.name, "Critical political economy")
+  assert.match(cardCopy.gloss, /markets and dependence score is 6\.5/)
   assert.match(cardCopy.gloss, /4 on the 1 to 7 scale/)
+  assert.equal(cardCopy.analogue, null)
   const social = buildEnglishFoundationResultSocialCopy(card.archetype, card.norm, card.presentation)
   assert.doesNotMatch(social.description, /Dirigisme|state actively shaping|deliberate intervention/)
   const profile = parseProfileStore(JSON.stringify(profileFixture), "en")
@@ -137,4 +144,5 @@ test("economic agreement and an unresolved posture travel together without presc
   }
   const legacy = buildFoundationShareCardInput(result, .3675, false)
   assert.equal(buildFoundationCardCopy(legacy.archetype, legacy.norm, legacy.presentation).name, legacy.archetype.name)
+  assert.deepEqual(buildFoundationCardCopy(legacy.archetype, legacy.norm, legacy.presentation).analogue, legacy.archetype.analogue)
 })

@@ -45,6 +45,7 @@ import {
   getKeyDrivers,
   getStrongLenses,
 } from "@/lib/result-helpers"
+import { aiResultLead } from "@/lib/results/ai-result-lead"
 import { resolveAiPayload } from "@/lib/ai-governance-share"
 import {
   archetypeLabelFromKey,
@@ -728,19 +729,19 @@ function normalizeAiGovernanceSnapshot(
     : normalizeAiLegacyEnglishCopy(candidate.legacyEnglishCopy)
   const resolvedAi = resolveAiPayload(candidate.payload)
   const decoded = resolvedAi?.payload
-  const archetypeLabel = resolvedAi
-    ? resolvedAi.scoring.archetypeLabels[candidate.archetypeKey]
-    : archetypeLabelFromKey(candidate.archetypeKey)
-  const summary = buildAiGovernanceSummary(
+  const result = decoded && resolvedAi ? buildAiGovernanceResultFromSharePayload(decoded, resolvedAi) : null
+  const lead = resolvedAi && result ? aiResultLead(resolvedAi, result.archetypeScores) : null
+  const archetypeLabel = lead?.title ?? archetypeLabelFromKey(candidate.archetypeKey)
+  const summary = lead?.qualification ?? buildAiGovernanceSummary(
     candidate.archetypeKey,
     candidate.axisScores,
     candidate.riskLens,
     candidate.paceModifier,
     resolvedAi?.scoring.archetypeLabels,
   )
-  const governingInstinct = decoded && resolvedAi
-    ? buildAiGovernanceDeepDive(
-        buildAiGovernanceResultFromSharePayload(decoded, resolvedAi),
+  const governingInstinct = result && resolvedAi
+    ? lead?.qualification ?? buildAiGovernanceDeepDive(
+        result,
         resolvedAi.scoring.archetypeProfiles,
         resolvedAi.scoring.archetypeLabels,
       ).governingInstinct

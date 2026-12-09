@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/routing"
 import type {
   Archetype,
   BlendArchetype,
+  HistoricalAnalogue,
   NormSuffix,
 } from "@/lib/archetypes"
 
@@ -35,6 +36,7 @@ export type FoundationCardCopy = {
   readingCode: string
   name: string
   gloss: string
+  analogue: HistoricalAnalogue | null
 }
 
 export function buildFoundationCardCopy(
@@ -44,16 +46,24 @@ export function buildFoundationCardCopy(
 ): FoundationCardCopy {
   if (presentation && !presentation.showArchetype) {
     const copy = ambiguousFoundationCopy(presentation)
-    return { readingCode: "Dimension profile", name: copy.title, gloss: presentation.kind === "flat"
-      ? "All seven dimensions sit at 4 on the 1 to 7 scale. All four traditions tie."
-      : `${copy.candidates}. These traditions share the highest score. The seven dimensions show where the answers differ.` }
+    return {
+      readingCode: "Dimension profile",
+      name: copy.title,
+      analogue: null,
+      gloss: presentation.kind === "flat"
+        ? "All seven dimensions sit at 4 on the 1 to 7 scale. All four traditions tie."
+        : `${copy.candidates}. These traditions share the highest score. The seven dimensions show where the answers differ.`,
+    }
   }
   const midpoint = foundationMidpointCopy(presentation)
-  if (midpoint) return { readingCode: "Foundation traditions", name: midpoint.title, gloss: midpoint.summary }
+  if (midpoint) {
+    return { readingCode: "Foundation traditions", name: midpoint.title, gloss: midpoint.summary, analogue: null }
+  }
   return {
     readingCode: formatArchetypeReadingCode(archetype.code, norm),
     name: archetype.name,
     gloss: foundationTraditionDescription(archetype, presentation),
+    analogue: archetype.analogue,
   }
 }
 

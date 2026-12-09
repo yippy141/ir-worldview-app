@@ -3,6 +3,8 @@ import assert from "node:assert/strict"
 import { aiAnswers, foundationAnswers, makeSyntheticRecord, qualifyRecord } from "@/experiments/result-payoff/fixtures"
 import { SUPPORTED_AI_GOVERNANCE_VERSIONS, getCurrentAiGovernanceVersion } from "@/lib/ai-governance-versions"
 import { aiAxisScoresToArray, encodeAiPayload, resolveAiPayload } from "@/lib/ai-governance-share"
+import { aiResultLead } from "@/lib/results/ai-result-lead"
+import { evidenceFromToken } from "@/lib/connected/evidence"
 import { buildAiInterpretation, aiAxisReading, aiComparisonTerms } from "@/lib/results/ai-interpretation"
 import { buildFoundationInterpretation, foundationAxisReading } from "@/lib/results/foundation-interpretation"
 import { buildFoundationInterpretationZh } from "@/lib/results/foundation-interpretation-zh"
@@ -78,6 +80,9 @@ test("exact AI terms reconcile every registered scorer, rounding and six-way tie
     assert.ok(comparison.rows.some(row => row.term < 0), "Divergent terms must survive")
     const tie = resolveAiPayload(encodeAiPayload({ ...fixture.resolved.payload, as: [4,4,4,4,4,4,4,4] }))!
     assert.equal(new Set(Object.values(tie.scoring.scoreArchetypes(Object.fromEntries(Object.keys(version.schema.aiAxisLabels).map(k => [k, 4])) as typeof fixture.result.axisScores))).size, 1)
+    const lead = aiResultLead(tie)
+    assert.equal(lead.keys.length, 6)
+    assert.equal(evidenceFromToken("ai", encodeAiPayload(tie.payload))?.title, lead.title)
     assert.match(buildAiInterpretation(tie).summary, /You balance|You weigh/)
   }
   assert.match(aiAxisReading("humanFuture", 1), /open to AI changing human roles/)

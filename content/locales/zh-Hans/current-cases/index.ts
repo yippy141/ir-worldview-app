@@ -1,3 +1,4 @@
+import { zhHansBrazilAircraftCase } from "@/content/locales/zh-Hans/current-cases/brazil-aircraft-tariff-decision"
 import { zhHansEuropeMissileDefenceCase } from "@/content/locales/zh-Hans/current-cases/europe-missile-defence-coalition-ukraine"
 import { zhHansSouthChinaSeaAwardCase } from "@/content/locales/zh-Hans/current-cases/south-china-sea-award-at-ten"
 import { zhHansUsBrazilTariffsCase } from "@/content/locales/zh-Hans/current-cases/us-brazil-section-301-tariffs"
@@ -9,6 +10,7 @@ export { zhHansSouthChinaSeaAwardCase } from "@/content/locales/zh-Hans/current-
 export { zhHansUsBrazilTariffsCase } from "@/content/locales/zh-Hans/current-cases/us-brazil-section-301-tariffs"
 
 export const zhHansCurrentCases: readonly ZhHansCurrentCaseRecord[] = [
+  zhHansBrazilAircraftCase,
   zhHansEuropeMissileDefenceCase,
   zhHansUsBrazilTariffsCase,
   zhHansSouthChinaSeaAwardCase,

@@ -90,7 +90,7 @@ export const zhHansNavigationAndControls = {
     reasoningIntro: "选择所有对你重要的理由。本步骤可跳过，也不会改变任何分数。",
     optionalReasoningTags: "可选判断依据",
     seeReadings: "查看不同的世界观读法",
-    readingsHeading: "比较本案的四种读法",
+    readingsHeading: (count: number) => `比较本案的 ${count} 种读法`,
     readingsIntro:
       "每种读法强调不同的原因和政策风险。请展开任何一项可能动摇你初步判断依据的读法。",
     openWorldviewProfile: "查看决策模式",
@@ -100,7 +100,7 @@ export const zhHansNavigationAndControls = {
     updateCondition: "什么情况会促使它更新判断",
     testAssumption: "检验一项假设",
     challengeHeading: "用一项改变的假设检验你的判断",
-    backToReadings: "返回四种读法",
+    backToReadings: "返回不同读法",
     makeFinalJudgment: "作出最终判断",
     finalJudgment: "你的最终判断",
     firstChoice: (choice: string) => `初步选择：${choice}`,

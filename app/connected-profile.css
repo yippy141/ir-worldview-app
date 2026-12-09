@@ -54,3 +54,7 @@
 }
 
 .comparison-poles { display: block; color: var(--text-2); font-size: .875rem; line-height: 1.6; margin-block: 4px 12px; }
+
+.friend-comparison-gaps { list-style: none; padding: 0; }
+.friend-comparison-gaps li { display: flex; gap: .4rem 1.25rem; align-items: baseline; flex-wrap: wrap; padding-block: .5rem; border-bottom: 1px solid var(--line-2); }
+.friend-comparison-scale { flex-basis: 100%; color: var(--text-2); font-size: .875rem; }

@@ -99,11 +99,11 @@ function normalizeReferenceDate(value: string | Date | undefined) {
 /**
  * Resolves authored freshness against a caller-supplied UTC day. Archive,
  * background, and already-review-due records retain their authored status;
- * only an active record is downgraded after its inclusive review deadline.
+ * an active record is eligible from publication through its inclusive deadline.
  * Invalid dates fail closed rather than producing an active status.
  */
 export function getEffectiveCurrentCaseFreshnessStatus(
-  record: Pick<CurrentCase, "freshnessStatus" | "reviewDueAt">,
+  record: Pick<CurrentCase, "freshnessStatus" | "reviewDueAt" | "publishedAt">,
   referenceDate: string | Date,
 ): CurrentCaseFreshnessStatus | null {
   const normalizedReferenceDate = normalizeReferenceDate(referenceDate)
@@ -111,6 +111,13 @@ export function getEffectiveCurrentCaseFreshnessStatus(
     normalizedReferenceDate === null ||
     !isIsoDate(record.reviewDueAt) ||
     !CURRENT_CASE_FRESHNESS_STATUSES.includes(record.freshnessStatus)
+  ) {
+    return null
+  }
+
+  if (
+    record.freshnessStatus === "active" &&
+    (!isIsoDate(record.publishedAt) || normalizedReferenceDate < record.publishedAt)
   ) {
     return null
   }

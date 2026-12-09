@@ -1,3 +1,5 @@
+import { resolveAiPayload } from "@/lib/ai-governance-share"
+import { aiResultLead } from "@/lib/results/ai-result-lead"
 import { ambiguousFoundationCopy, foundationMidpointCopy } from "@/lib/results/foundation-result-heading"
 import { foundationTraditionDescription } from "@/lib/foundation-social-copy"
 import type { Locale } from "@/i18n/routing"
@@ -53,7 +55,6 @@ export function buildLocalizedProfileShareView(
   const zh = locale === "zh-Hans"
   const unavailable = zhHansProfileRecordsUi.unavailableFoundation
   const origins = profileOriginCohorts(profile)
-
   return {
     locale,
     eyebrow: foundationIdentity
@@ -93,17 +94,7 @@ export function buildLocalizedProfileShareView(
           }]
         : [],
     ),
-    ai: profile.aiGovernance
-      ? {
-          title: zh ? ZH_SHARE.aiTitle : "AI governance",
-          label: zh
-            ? ZH_SHARE.aiLabels[profile.aiGovernance.archetypeKey]
-            : profile.aiGovernance.archetypeLabel,
-          summary: zh
-            ? ZH_SHARE.aiSummary
-            : profile.aiGovernance.summary,
-        }
-      : null,
+    ai: localizedAiShare(profile.aiGovernance, locale),
     perspectives: profile.perspectiveRuns.map((run) => ({
       id: run.id,
       label: zh
@@ -118,6 +109,23 @@ export function buildLocalizedProfileShareView(
         : "This profile contains completions from different locale or copy versions. They may be viewed together, but are not presented as research-equivalent measurements."
       : null,
   }
+}
+
+function localizedAiShare(snapshot: ProfileStore["aiGovernance"], locale: Locale): LocalizedProfileShareView["ai"] {
+  if (!snapshot) return null
+  if (locale === "en") return { title: "AI governance", label: snapshot.archetypeLabel, summary: snapshot.summary }
+
+  const resolved = resolveAiPayload(snapshot.payload)
+  const lead = resolved && aiResultLead(resolved)
+  let label: string = ZH_SHARE.aiLabels[snapshot.archetypeKey]
+  let summary: string = ZH_SHARE.aiSummary
+  if (lead?.tied) {
+    label = `${lead.keys.length} 种解读并列`
+    summary = `按链接中保存的分数，${lead.keys.map(key => ZH_SHARE.aiLabels[key]).join("、")}并列第一。`
+  } else if (lead && !lead.savedLeads) {
+    summary = `以上为原结果的名称。按链接中保留的小数计算，得分最高的是「${ZH_SHARE.aiLabels[lead.keys[0]]}」。`
+  }
+  return { title: ZH_SHARE.aiTitle, label, summary }
 }
 
 function buildLocalizedFoundationView(

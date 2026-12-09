@@ -6,6 +6,7 @@ import { FoundationDimensionSummary } from "@/components/results/foundation-dime
 
 import { ConnectedProfile } from "@/components/profile/connected-profile"
 import { DomainMark } from "@/components/results/domain-mark"
+import { aiResultLead } from "@/lib/results/ai-result-lead"
 import { AiArchetypeMark } from "@/components/results/ai-archetype-mark"
 import { resolveModulePayload } from "@/lib/modules/framework"
 import { buildModuleInterpretation } from "@/lib/results/module-interpretation"
@@ -163,6 +164,7 @@ function DomainRecordsSection({
   mode: "local" | "shared"
 }) {
   const aiResolved = aiSnapshot ? resolveAiPayload(aiSnapshot.payload) : null
+  const aiLead = aiResolved && aiResultLead(aiResolved)
   const aiInterpretation = aiResolved ? buildAiInterpretation(aiResolved) : null
   const modulesBySlug = Object.fromEntries(
     moduleSnapshots.map((snapshot) => [snapshot.slug, snapshot]),
@@ -223,11 +225,11 @@ function DomainRecordsSection({
             <span>Saved result</span>
           </div>
           <div className="stack-xs">
-            <AiArchetypeMark archetype={aiSnapshot.archetypeKey} size="compact" />
+            {aiLead?.savedLeads && !aiLead.tied && <AiArchetypeMark archetype={aiSnapshot.archetypeKey} size="compact" />}
             <h3>{aiSnapshot.archetypeLabel}</h3>
             <p className="muted profile-domain-record__summary">
               {aiSnapshot
-                ? aiInterpretation?.summary ?? aiSnapshot.summary
+                ? aiLead?.qualification ?? aiInterpretation?.summary ?? aiSnapshot.summary
                 : mode === "local"
                   ? "Complete AI Governance to add its result here."
                   : "This shared Profile does not include an AI Governance result."}

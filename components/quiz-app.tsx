@@ -10,6 +10,7 @@ import type { FoundationQuizSession as QuizSession } from "@/lib/foundation-draf
 
 import { getEnglishFoundationQuestionsForSet as getFoundationQuestionsForSet } from "@/lib/foundation-english-copy"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { FoundationComparisonPending } from "@/components/quiz/foundation-comparison-pending"
 import { FoundationCopyNotice } from "@/components/quiz/foundation-copy-notice"
 import { initializeFoundationDraftCopy, foundationDraftCopyVersion, foundationDraftMatchesLocale } from "@/lib/foundation-draft-copy"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -461,6 +462,7 @@ export function QuizApp({ locale = "en" }: { locale?: Locale }) {
 
   return (
     <div className={locale === "en" ? "stack-lg foundation-task" : "stack-lg"}>
+      <FoundationComparisonPending locale={locale} />
       {entranceOpen && <section className="foundation-entrance">
         <h1>What makes an agreement between rivals last?</h1>
         <p className="entrance-count">{displayedSet === "core" ? `Standard · ${questions.length} questions` : `${questions.length} questions`}</p>

@@ -21,8 +21,10 @@ import styles from "./current-case.module.css"
 
 export function CurrentCaseArchive({
   records,
+  activeCaseId,
 }: {
   records: CurrentCasePublicRecord[]
+  activeCaseId?: string
 }) {
   const [store, setStore] = useState<CurrentCaseResponseStore | null>(null)
   const locale = useLocale() as Locale
@@ -51,7 +53,8 @@ export function CurrentCaseArchive({
         const snapshotDate = new Intl.DateTimeFormat(locale === "zh-Hans" ? "zh-CN" : "en", {
           month: "long", year: "numeric", timeZone: "UTC",
         }).format(new Date(`${record.evidenceWindow.end}T00:00:00Z`))
-        const freshnessStatus = locale === "zh-Hans" ? `${snapshotDate}快照` : `${snapshotDate} Snapshot`
+        const snapshotLabel = locale === "zh-Hans" ? `${snapshotDate}快照` : `${snapshotDate} Snapshot`
+        const freshnessStatus = record.id === activeCaseId ? copy.current : snapshotLabel
         const status = progressStatus
           ? `${progressStatus} · ${freshnessStatus}`
           : freshnessStatus

@@ -9,7 +9,8 @@ import {
   ZhHansFoundationResultStory,
   type ZhHansComparisonRow,
 } from "@/components/i18n/zh-hans-foundation-result-story"
-import { ShareActions } from "@/components/results/share-actions"
+import { FoundationResultUtilities } from "@/components/results/foundation-result-utilities"
+import { ResultCardHeroShare } from "@/components/results/result-card-hero-share"
 import {
   zhHansFoundationDimensionPoles,
   zhHansFoundationQuizUi,
@@ -172,6 +173,11 @@ export default async function ChineseFoundationResultPage({ params }: Props) {
           reason: "选择一个有明确证据时间窗的案例，比较具体约束出现时哪些判断仍然成立。",
         }
 
+  const shareLabel = foundationMidpointCopy(presentation, "zh-Hans")?.title
+    ?? (presentation.showArchetype
+      ? `${archetype.name} · ${formatArchetypeDisplayCode(archetype.code)} · ${narrative.strategyLabel} · ${narrative.normativeLabel}`
+      : ambiguousFoundationCopy(presentation, "zh-Hans").title)
+
   return (
     <div className="wide-container locale-foundation-result">
       <ZhHansFoundationResultStory
@@ -207,6 +213,14 @@ export default async function ChineseFoundationResultPage({ params }: Props) {
           scoringVersion: provenance.scoringVersion,
           localeCopyVersion: provenance.localeCopyVersion,
         }}
+        share={
+          <ResultCardHeroShare
+            shareUrl={publicPath("zh-Hans", `/results/${payload}`)}
+            title={`国际关系世界观画像：${shareLabel}`}
+            text={`国际关系世界观结果：${shareLabel}`}
+            locale="zh-Hans"
+          />
+        }
         utility={
           <>
             <FoundationProfileSync
@@ -233,14 +247,7 @@ export default async function ChineseFoundationResultPage({ params }: Props) {
               }}
             />
             <DestinationLink destination="foundation" />
-            <ShareActions
-              payload={payload}
-              familyLabel={narrative.familyLabel}
-              strategyModifier={narrative.strategyLabel}
-              normativeModifier={narrative.normativeLabel}
-              displayLabel={foundationMidpointCopy(presentation, "zh-Hans")?.title ?? (presentation.showArchetype ? `${archetype.name} · ${formatArchetypeDisplayCode(archetype.code)} · ${narrative.strategyLabel} · ${narrative.normativeLabel}` : ambiguousFoundationCopy(presentation, "zh-Hans").title)}
-              locale="zh-Hans"
-            />
+            <FoundationResultUtilities locale="zh-Hans" />
             <p className="muted">
               中文解释保留既有的经审校基础家族长文。模型规范专名仍以英文显示，并明确标注其编辑状态。
             </p>

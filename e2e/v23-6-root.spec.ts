@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { getCurrentCaseEntry } from "../lib/current-cases/routes"
 import { geoOrthographic } from "d3-geo"
 import { ROOT_GLOBE_SCENES } from "../lib/root/globe-scenes"
 import { ALIGNMENT_COLORS, ROOT_SCENE_MS } from "../lib/root/globe-types"
@@ -17,7 +18,8 @@ test("Enter is immediate, reveals the one menu without remounting the globe, and
   const globe = await ready(page)
   await expect(page.getByRole("link", { name: "Explore all activities", exact: true })).toBeVisible()
   await expect(page.getByRole("link", { name: /^Start Foundation/ })).toHaveAttribute("href", "/quiz")
-  await expect(page.getByRole("link", { name: /How should Brazil respond/ })).toHaveAttribute("href", "/cases/us-brazil-section-301-tariffs")
+  const caseEntry = getCurrentCaseEntry("en")
+  await expect(page.getByRole("link", { name: caseEntry.label, exact: true })).toHaveAttribute("href", caseEntry.href)
   await expect(page.getByRole("link", { name: "Data use and shared links" })).toHaveAttribute("href", "/privacy")
   await globe.getByRole("button", { name: "Pause", exact: true }).click()
   const before = await camera(page)

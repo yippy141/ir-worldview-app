@@ -8,7 +8,7 @@ import {
   FoundationResultStory,
 } from "@/components/results/foundation-result-story"
 import { ResultCardHeroShare } from "@/components/results/result-card-hero-share"
-import { ShareActions } from "@/components/results/share-actions"
+import { FoundationResultUtilities } from "@/components/results/foundation-result-utilities"
 import { localizedAlternates, publicPath } from "@/i18n/paths"
 import { getAtlasPatternHref } from "@/lib/atlas-lite"
 import {
@@ -204,7 +204,10 @@ export default async function ResultPage(
     archetype.code,
     normativeSuffix,
   )
-  const archetypeShareLabel = foundationMidpointCopy(presentation)?.title ?? (presentation.showArchetype ? `${archetype.name} · ${archetypeCode}` : ambiguousFoundationCopy(presentation).title)
+  const archetypeShareLabel = foundationMidpointCopy(presentation)?.title
+    ?? (presentation.showArchetype
+      ? `${archetype.name} · ${archetypeCode}`
+      : ambiguousFoundationCopy(presentation).title)
   const targetedExtensionHref =
     `/quiz?extension=targeted&first=${result.familyKey}&second=${result.runnerUpKey}`
   const nextAction = resultTier === "core"
@@ -253,6 +256,13 @@ export default async function ResultPage(
           href: pressureCaseHref,
         } : null}
         nextAction={nextAction}
+        share={
+          <ResultCardHeroShare
+            shareUrl={publicPath("en", `/results/${payload}`)}
+            title={`IR Worldview: ${archetypeShareLabel}`}
+            text={`IR worldview result: ${archetypeShareLabel}`}
+          />
+        }
         utility={
           <>
             <FoundationProfileSync
@@ -283,20 +293,7 @@ export default async function ResultPage(
               <Link href="/feedback">Report a factual problem</Link>
             </p>
             <ResearchStatusNotice instrumentLabel="Foundation" />
-            <ShareActions
-              payload={payload}
-              familyLabel={primaryLabel}
-              strategyModifier={result.strategyModifier}
-              normativeModifier={result.normativeModifier}
-              displayLabel={archetypeShareLabel}
-            />
-            <div className="row gap-sm wrap print-hidden">
-              <ResultCardHeroShare
-                shareUrl={`/results/${payload}`}
-                title={`IR Worldview: ${archetypeShareLabel}`}
-                text={`IR worldview result: ${archetypeShareLabel}`}
-              />
-            </div>
+            <FoundationResultUtilities />
           </>
         }
       />

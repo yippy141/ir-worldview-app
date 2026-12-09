@@ -4,10 +4,10 @@ import { zhHansCurrentCaseArchive } from "@/content/locales/zh-Hans/current-case
 import { zhHansRouteMetadata } from "@/content/locales/zh-Hans/metadata"
 import { createLocalizedMetadata } from "@/i18n/metadata"
 import {
-  getPublishedCurrentCases,
+  getActivePublishedLaunchCurrentCase,
 } from "@/lib/current-cases/catalog"
 import {
-  localizePublishedCurrentCases,
+  getPublishedZhHansCurrentCases,
   toZhHansCurrentCasePublicRecord,
 } from "@/lib/current-cases/zh-hans"
 import styles from "@/components/current-case/current-case.module.css"
@@ -19,8 +19,7 @@ export function generateMetadata(): Metadata {
 export const revalidate = 3600
 
 export default function ChineseCurrentCasesPage() {
-  const canonicalCases = getPublishedCurrentCases()
-  const cases = localizePublishedCurrentCases(canonicalCases)
+  const cases = getPublishedZhHansCurrentCases()
   const content = zhHansCurrentCaseArchive
 
   return (
@@ -44,6 +43,7 @@ export default function ChineseCurrentCasesPage() {
       ) : (
         <CurrentCaseArchive
           records={cases.map(toZhHansCurrentCasePublicRecord)}
+          activeCaseId={getActivePublishedLaunchCurrentCase()?.id}
         />
       )}
     </div>

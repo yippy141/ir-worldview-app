@@ -49,7 +49,7 @@ test("the zh-Hans deck includes only the owner-approved Foundation instrument", 
 test("Current Case translations preserve canonical records and source identity", () => {
   const canonicalCases = getPublishedCurrentCases()
 
-  assert.equal(zhHansCurrentCases.length, 3)
+  assert.equal(zhHansCurrentCases.length, canonicalCases.length)
   assert.deepEqual(
     zhHansCurrentCases.map((record) => record.slug),
     canonicalCases.map((record) => record.slug),

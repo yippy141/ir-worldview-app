@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 2,
+  "id": "economic-statecraft-brazil-aircraft-2026-12",
+  "slug": "brazil-aircraft-tariff-decision",
+  "version": 1,
+  "publicationStatus": "published",
+  "launchRole": "launch",
+  "title": "How should Brazil defend its aircraft exports?",
+  "dek": "Washington is considering a 10% duty on finished aircraft from Brazil. Brazil’s trade minister has until December 30 to put an argument on the U.S. public record.",
+  "category": "economic-statecraft",
+  "publishedAt": "2026-12-09",
+  "updatedAt": "2026-12-09",
+  "asOf": "2026-12-09",
+  "reviewDueAt": "2026-12-30",
+  "freshnessStatus": "active",
+  "cadence": "fast",
+  "evidenceWindow": { "start": "2026-11-12", "end": "2026-12-09" },
+  "briefing": "A U.S. airline considering a Brazilian jet has a new cost to plan for. Finished aircraft were exempt from the 25% tariff Washington imposed on certain Brazilian goods in July. On November 25 the U.S. trade representative proposed ending that exemption and charging a duty of 10% of the aircraft’s value. The proposal also covers sugar under different terms. The aircraft duty would apply only if Washington adopts it.\n\nWashington says putting another Brazilian export at risk could help it secure changes to trade practices it contests. Brasília sees an attempt to influence domestic rules, including those governing digital trade and Pix, Brazil’s payments system. Its government says it will keep negotiating and has left open both action at the World Trade Organization and reciprocal measures. On December 8 Trade Minister Márcio Elias Rosa said he hoped talks would reverse the U.S. proposals on aircraft and sugar.\n\nThe next opportunity is a written submission. The U.S. notice asks for comments by December 30 and schedules a hearing for January 14. Brazil has already asked the WTO to hear a dispute over earlier U.S. duties. Its first request for a panel was deferred on November 24. That proceeding concerns measures already imposed. An airline trying to price its next order still has to decide what to assume about the proposed aircraft duty.\n\nYou advise Elias Rosa. An aircraft-specific bargain could protect sales while leaving sugar producers exposed. Making the wider legal case could serve several industries, though exporters may face the duty while the dispute proceeds. Preparing a reciprocal measure could give Washington a reason to reconsider, at a cost to Brazilians who buy the goods Brazil might target. Which course should get the minister’s attention first?",
+  "actors": ["Brazil’s trade minister", "Office of the U.S. Trade Representative", "Brazilian aircraft exporters", "U.S. aircraft buyers"],
+  "perspectives": {
+    "global": "Other exporters have a stake in whether a government can secure changes to domestic rules by threatening to withdraw an exemption. A deal protecting aircraft alone would do little to settle that question.",
+    "counterparties": [
+      { "actor": "Office of the U.S. Trade Representative", "perspective": "USTR says Brazil has made insufficient progress on the practices it investigated and regards the proposed change as a way to gain negotiating leverage." },
+      { "actor": "Brazil’s trade minister", "perspective": "Brasília says it has negotiated in good faith. Protecting aircraft sales matters, but concessions that reach Brazil’s payments rules would cost the government discretion at home." }
+    ]
+  },
+  "factualClaims": [
+    { "id": "c1", "text": "The July U.S. Section 301 action imposed duties of 25% on certain goods from Brazil and exempted finished aircraft." },
+    { "id": "c2", "text": "On November 25 USTR proposed ending the aircraft exemption and applying a 10% duty to finished aircraft from Brazil. It separately proposed changes to duties on certain out-of-quota sugar imports." },
+    { "id": "c3", "text": "The U.S. notice sets December 30, 2026 as the written-comment deadline and schedules a public hearing for January 14, 2027. Requests to speak had to be received by December 7 to be assured of consideration." },
+    { "id": "c4", "text": "Brazil’s government described the proposal as pressure on domestic policy, including Pix and digital trade. It said it would seek a negotiated outcome and left open WTO action and reciprocal measures." },
+    { "id": "c5", "text": "Brazil requested a WTO panel on November 12 in dispute DS646 over duties arising from two earlier U.S. Section 301 investigations. On November 24 the WTO dispute settlement body deferred establishment of the panel." },
+    { "id": "c6", "text": "On December 8, Márcio Elias Rosa said he hoped talks with the United States would reverse the proposed aircraft and sugar tariffs." }
+  ],
+  "knownUncertainties": [
+    "Whether Washington will adopt, narrow or withdraw the proposed aircraft duty after taking comments.",
+    "Who would bear the extra cost on any particular aircraft sale, given contract terms and the buyer’s alternatives.",
+    "What concessions either government would accept and whether Brazil would act on its stated willingness to consider reciprocal measures."
+  ],
+  "reasoningTags": [
+    { "id": "negotiating-room", "label": "Room for an aircraft deal" },
+    { "id": "rules-and-precedent", "label": "A precedent for other exporters" },
+    { "id": "economic-leverage", "label": "Pressure on Washington" },
+    { "id": "domestic-costs", "label": "Costs to buyers at home" },
+    { "id": "policy-autonomy", "label": "Control over Brazil’s domestic rules" }
+  ],
+  "decision": {
+    "prompt": "What should Brazil’s trade minister prioritize before U.S. written comments close?",
+    "options": [
+      { "id": "aircraft-exemption", "label": "Negotiate to keep the aircraft exemption", "logic": "Invite U.S. buyers and Brazilian exporters to document the cost to pending orders, and use that evidence to seek a written exemption for finished aircraft.", "acceptedTradeoff": "An exemption could protect aircraft sales while leaving sugar producers and the broader dispute over Brazilian rules where they stand." },
+      { "id": "legal-case", "label": "Build on Brazil’s WTO challenge", "logic": "Use the U.S. comment process to set out Brazil’s objections and give its trade lawyers priority in pursuing the existing dispute over earlier duties.", "acceptedTradeoff": "A ruling on the earlier measures would take time. Filing Brazil’s objections would leave Washington free to decide the aircraft proposal in the meantime." },
+      { "id": "reciprocal-response", "label": "Prepare a response if Washington imposes the duty", "logic": "Identify a reciprocal measure Brazil could credibly apply and tell U.S. negotiators what decision would trigger it.", "acceptedTradeoff": "A credible commitment could narrow Brazil’s room to back down. Carrying it out could also raise costs for the Brazilian firms or households that buy the affected goods." }
+    ]
+  },
+  "worldviewReadings": [
+    {
+      "profileId": "coalition-pragmatist",
+      "noticesFirst": "A U.S. aircraft buyer has access to the same public comment process as the Brazilian exporter supplying it.",
+      "interpretation": "A joint account of the cost of a duty could give Washington a domestic reason to retain the exemption. The case gets weaker if American buyers can switch suppliers cheaply.",
+      "recommendation": "Seek the aircraft exemption with buyers willing to put their own order or cost estimates on the record.",
+      "recommendedOptionIds": ["aircraft-exemption"],
+      "strongestObjection": "A deal confined to aircraft could leave Brazil negotiating fresh exemptions industry by industry.",
+      "updateCondition": "If buyers decline to support the exemption or cannot point to costs they would bear, put more weight on the wider challenge."
+    },
+    {
+      "profileId": "institution-builder",
+      "noticesFirst": "The existing WTO dispute gives Brazil a forum in which it can challenge the earlier duties and the reasoning behind them.",
+      "interpretation": "A ruling could matter to exporters outside aviation. The immediate weakness is timing. The U.S. comment deadline and Brazil’s WTO case run on different clocks.",
+      "recommendation": "Keep the WTO challenge moving and explain in the U.S. docket why Brazil objects to extending pressure to aircraft.",
+      "recommendedOptionIds": ["legal-case"],
+      "strongestObjection": "Winning an argument about older measures might do little for an exporter facing a decision on its next order.",
+      "updateCondition": "If buyers document imminent cancellations that a narrow exemption could prevent, give the aircraft talks priority."
+    },
+    {
+      "profileId": "competitive-balancer",
+      "noticesFirst": "Washington has explicitly tied the proposed duty to the leverage it expects to gain over Brasília.",
+      "interpretation": "American firms with business at risk may press Washington to reconsider if they believe Brazil has a workable response. An empty threat would weaken the minister’s position.",
+      "recommendation": "Prepare a specific reciprocal measure with a clear trigger, and identify the Brazilian buyers who would pay its cost.",
+      "recommendedOptionIds": ["reciprocal-response"],
+      "strongestObjection": "Washington could answer with further duties, leaving Brazilian exporters to absorb the escalation.",
+      "updateCondition": "If the available measures would hurt Brazilian buyers much more than the U.S. interests involved, return to the exemption talks."
+    }
+  ],
+  "assumptionChallenge": {
+    "newInformation": "Suppose a U.S. airline offers to explain the likely cost of the proposed duty in a public filing. It will discuss its aircraft orders but will take no position on Brazil’s broader dispute.",
+    "prompt": "Does the airline’s offer change which course you would put first?",
+    "options": [
+      { "id": "weakens", "label": "It weakens the case for my first choice." },
+      { "id": "priority", "label": "It changes what I would do first." },
+      { "id": "strengthens", "label": "It strengthens the case for my first choice." },
+      { "id": "unsure", "label": "I would need to know more." }
+    ]
+  },
+  "nextRoutes": [
+    { "href": "/quiz", "label": "Take the Foundation questionnaire", "reason": "Which of your reasons carries over to other disputes? Consider fourteen statements about world politics." },
+    { "href": "/cases/us-brazil-section-301-tariffs", "label": "Revisit Brazil’s July decision", "reason": "See the choices Brazil faced when finished aircraft were still exempt from the new tariff." },
+    { "href": "/profile", "label": "Open your Profile", "reason": "Return to your case judgment and any questionnaire results saved in this browser." }
+  ],
+  "sources": [
+    {
+      "id": "S1", "title": "USTR Invites Public Comment on Proposed Modifications of the Section 301 Action Regarding Brazil’s Unreasonable Acts, Policies, and Practices", "publisher": "Office of the U.S. Trade Representative", "publishedAt": "2026-11-25", "accessedAt": "2026-12-09", "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/november/ustr-invites-public-comment-proposed-modifications-section-301-action-regarding-brazils-unreasonable", "kind": "primary", "claimIds": ["c1", "c2", "c3"]
+    },
+    {
+      "id": "S2", "title": "Request for Comments Concerning Proposed Modification of Section 301 Action on Brazil’s Acts, Policies, and Practices …", "publisher": "Federal Register, 91 FR 77282", "publishedAt": "2026-11-30", "accessedAt": "2026-12-09", "url": "https://www.govinfo.gov/content/pkg/FR-2026-11-30/html/2026-24231.htm", "kind": "primary", "claimIds": ["c1", "c2", "c3"]
+    },
+    {
+      "id": "S3", "title": "Nota sobre as tarifas dos Estados Unidos para aeronaves e açúcar brasileiro", "publisher": "Brazilian Ministry of Development, Industry, Trade and Services", "publishedAt": "2026-11-25", "accessedAt": "2026-12-09", "url": "https://www.gov.br/mdic/pt-br/assuntos/noticias/2026/novembro/nota-sobre-as-tarifas-dos-estados-unidos-para-aeronaves-e-acucar-brasileiro", "kind": "primary", "claimIds": ["c4"]
+    },
+    {
+      "id": "S4", "title": "DS646: United States — Additional Duties on Certain Products from Brazil", "publisher": "World Trade Organization", "publishedAt": null, "accessedAt": "2026-12-09", "url": "https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds646_e.htm", "kind": "primary", "claimIds": ["c5"]
+    },
+    {
+      "id": "S5", "title": "Expectativa é reverter recomendações de tarifas sobre açúcar e Embraer, diz ministro", "publisher": "Estadão Conteúdo via UOL", "publishedAt": "2026-12-08", "accessedAt": "2026-12-09", "url": "https://economia.uol.com.br/noticias/estadao-conteudo/2026/12/08/expectativa-e-reverter-recomendacoes-de-tarifas-sobre-acucar-e-embraer-diz-ministro.htm", "kind": "high-quality-reporting", "claimIds": ["c6"]
+    }
+  ],
+  "disputes": {
+    "factual": ["Washington considers Brazil’s progress on the investigated practices insufficient. Brasília says it has negotiated in good faith and rejects Washington’s account of its domestic rules."],
+    "interpretive": ["A separate aircraft exemption could buy time for wider negotiations or leave other Brazilian exporters more exposed.", "A reciprocal response could bring American firms into the talks or encourage Washington to broaden the duties."]
+  },
+  "sensitiveWording": [
+    { "term": "aircraft duty", "guidance": "Describe the 10% as a proposal. The July exemption concerned finished aircraft under this Section 301 action." },
+    { "term": "WTO challenge", "guidance": "Distinguish the earlier duties in DS646 from the proposed aircraft modification. Attribute legal positions to their advocates." }
+  ],
+  "correctionRisks": [
+    { "risk": "Washington changes the timetable, the product coverage or the disposition of the proposal.", "mitigation": "Check the USTR notice and docket before the comment deadline and again at the scheduled hearing." },
+    { "risk": "A new WTO procedural step changes what legal action is available.", "mitigation": "Check the DS646 docket and date any account of a panel’s establishment or findings." }
+  ],
+  "editorialMemo": "The buyer provides a way into a dispute that could otherwise read like a list of trade procedures. Start with the price of one aircraft and keep the three audiences for Brazil’s argument distinct. One is an American airline that could explain its costs in public. Another is a WTO body that can consider measures Brazil has already challenged. The third is a U.S. interest with a reason to take a reciprocal measure seriously. Drawing those distinctions makes the choice intelligible without assigning the reader a foreign policy identity. Check the docket before featuring the case after December 30. A new hearing, a filing by an airline or adoption of a duty would change the decision facing the minister. The July record describes a different proposal and deserves its own date and saved judgments.",
+  "editorialReview": {
+    "researchReviewedAt": "2026-12-09",
+    "sourceCheckedAt": "2026-12-09",
+    "copyReviewedAt": "2026-12-09",
+    "approvedAt": "2026-12-09",
+    "reviewerIds": ["codex-brazil-research", "codex-independent-editorial"]
+  }
+}
